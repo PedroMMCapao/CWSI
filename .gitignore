@@ -1,0 +1,6 @@
+# Never publish API keys or the records of the AI runs
+.env
+fontes/
+propostas/
+__pycache__/
+*.pyc
