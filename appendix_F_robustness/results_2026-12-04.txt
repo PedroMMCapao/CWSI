@@ -1,0 +1,60 @@
+cE = 6.3294  Emax = 3.8870  max score = 9.760
+Base space 1728 vectors; distinct scores 71 {'None': 0.0, 'Low': 15.7, 'Medium': 68.8, 'High': 14.4, 'Critical': 1.2} {'None': 0, 'Low': 271, 'Medium': 1189, 'High': 248, 'Critical': 20}
+Alternative arith {'None': 0.0, 'Low': 3.6, 'Medium': 43.4, 'High': 49.9, 'Critical': 3.1} distinct 64
+Alternative geo {'None': 0.0, 'Low': 4.7, 'Medium': 47.4, 'High': 44.8, 'Critical': 3.1} distinct 67
+CVSS v3.1 all ({'None': 3.7, 'Low': 16.0, 'Medium': 56.5, 'High': 21.4, 'Critical': 2.4}, 2592)  unchanged scope ({'None': 3.7, 'Low': 19.6, 'Medium': 65.4, 'High': 10.8, 'Critical': 0.5}, 1296)
+Medium thirds: 4.0-4.9 17.1%  5.0-5.9 29.7%  6.0-6.9 22.0%
+Critical vectors 20 all HHH: True min CIS 5.033
+Low with >=1 M/H impact: 111
+max with one M execution: 8.8
+max with two M execution: 8.0
+max with three M execution: 7.4
+LLL + HHH impact: (6.0, 0.12458158020000006, 5.873118720000001)
+HHH + no impact: (3.9, 3.8870427750000003, 0.0)
+LLL + none: (0.2, 0.12458158020000006, 0.0)
+LLL + HHH impact, arith (7.2, 1.2347077050000002, 5.873118720000001)
+LLL + HHH impact, geo (7.2, 1.2347077050000002, 5.873118720000001)
+Monotonicity: vectors 110592 violations 0
+Base vectors whose band can change with the environment: 81.7%
+
+CASES
+Romania 2024: base 8.7 (High)  ES 3.89  CIS 4.73  vector CWSI:1.0/Vo:H/Ve:H/Co:H/PI:N/BI:M/ITI:H
+   environmental (provisional {'SP': 'L', 'ML': 'H', 'IR': 'H'}): 6.7 (Medium)  CIS_E 2.72
+   environmental range over all 27 EM configurations: 6.7 to 9.8
+     one-level change of SP: [7.6]
+     one-level change of ML: [6.7]
+     one-level change of IR: [8.1]
+   one-level perturbations: min 7.6 max 9.1; bands ['Critical', 'High']
+    [('Vo', 'M', 7.6), ('Ve', 'M', 7.6), ('Co', 'M', 7.6), ('PI', 'L', 9.0), ('BI', 'L', 8.2), ('BI', 'H', 9.1), ('ITI', 'M', 8.0)]
+Macron Leaks 2017: base 4.3 (Medium)  ES 2.84  CIS 1.41  vector CWSI:1.0/Vo:H/Ve:M/Co:H/PI:L/BI:N/ITI:N
+   environmental (provisional {'SP': 'L', 'ML': 'X', 'IR': 'X'}): 4.3 (Medium)  CIS_E 1.41
+   environmental range over all 27 EM configurations: 3.6 to 5.0
+     one-level change of SP: [4.3]
+   one-level perturbations: min 2.7 max 5.5; bands ['Low', 'Medium']
+    [('Vo', 'M', 3.5), ('Ve', 'L', 2.7), ('Ve', 'H', 5.3), ('Co', 'M', 3.5), ('PI', 'N', 2.9), ('PI', 'M', 5.5), ('BI', 'L', 5.4), ('ITI', 'L', 5.4)]
+Secondary Infektion (reference): base 2.1 (Low)  ES 0.66  CIS 1.41  vector CWSI:1.0/Vo:M/Ve:L/Co:M/PI:L/BI:N/ITI:N
+   one-level perturbations: min 0.7 max 3.3; bands ['Low']
+    [('Vo', 'L', 1.7), ('Vo', 'H', 2.4), ('Ve', 'M', 3.0), ('Co', 'L', 1.7), ('Co', 'H', 2.4), ('PI', 'N', 0.7), ('PI', 'M', 3.3), ('BI', 'L', 3.2), ('ITI', 'L', 3.2)]
+Romania projected onto Portugal 2025 {'SP': 'L', 'ML': 'H', 'IR': 'H'} : provisional 6.7, interval 6.7 to 7.7
+Macron Leaks projected onto Portugal 2025 {'SP': 'L', 'ML': 'X', 'IR': 'X'} : 4.3
+Conversion perturbation Romania 2024 [('SP', 'M', 7.6), ('ML', 'M', 6.7), ('IR', 'M', 8.1)] range 6.7 to 8.1
+Conversion perturbation Macron Leaks 2017 [('SP', 'M', 4.3), ('ML', 'L', 5.0), ('ML', 'H', 3.6), ('IR', 'L', 4.3), ('IR', 'H', 4.3)] range 3.6 to 5.0
+Section 5.8 example {'Vo': 'L', 'Ve': 'L', 'Co': 'M', 'PI': 'H', 'BI': 'H', 'ITI': 'N'} 5.5 ES 0.29 CIS 5.18
+Section 5.8 example {'Vo': 'H', 'Ve': 'M', 'Co': 'H', 'PI': 'M', 'BI': 'N', 'ITI': 'N'} 5.5 ES 2.84 CIS 2.57
+Romania, epoch 1 Oct 2026 (PI:X): (8.7, 8.7, 9.6)
+Romania, epoch 22 Nov 2024 (provisional): (1.0, 1.0, 8.8) ES provisional 0.90
+Romania 2024: environmental range over 27 configurations 6.7 to 9.8
+Macron Leaks 2017: environmental range over 27 configurations 3.6 to 5.0
+Secondary Infektion (reference): environmental range over 27 configurations 1.4 to 2.8
+
+PARAMETER VARIATION (case scores, base)
+reference {'Romania 2024': 8.7, 'Macron Leaks 2017': 4.3, 'Secondary Infektion (reference)': 2.1} {'Romania 2024': 'High', 'Macron Leaks 2017': 'Medium', 'Secondary Infektion (reference)': 'Low'} occ {'None': 0.0, 'Low': 15.7, 'Medium': 68.8, 'High': 14.4, 'Critical': 1.2}
+wE_L=0.20 {'Romania 2024': 8.7, 'Macron Leaks 2017': 4.3, 'Secondary Infektion (reference)': 1.9} {'Romania 2024': 'High', 'Macron Leaks 2017': 'Medium', 'Secondary Infektion (reference)': 'Low'} occ {'None': 0.0, 'Low': 16.4, 'Medium': 68.8, 'High': 13.7, 'Critical': 1.2}
+wE_L=0.44 {'Romania 2024': 8.7, 'Macron Leaks 2017': 4.3, 'Secondary Infektion (reference)': 2.5} {'Romania 2024': 'High', 'Macron Leaks 2017': 'Medium', 'Secondary Infektion (reference)': 'Low'} occ {'None': 0.0, 'Low': 9.0, 'Medium': 69.9, 'High': 19.9, 'Critical': 1.2}
+wI_M=0.33 {'Romania 2024': 8.5, 'Macron Leaks 2017': 4.3, 'Secondary Infektion (reference)': 2.1} {'Romania 2024': 'High', 'Macron Leaks 2017': 'Medium', 'Secondary Infektion (reference)': 'Low'} occ {'None': 0.0, 'Low': 17.6, 'Medium': 68.8, 'High': 12.8, 'Critical': 0.8}
+wI_M=0.47 {'Romania 2024': 8.9, 'Macron Leaks 2017': 4.3, 'Secondary Infektion (reference)': 2.1} {'Romania 2024': 'High', 'Macron Leaks 2017': 'Medium', 'Secondary Infektion (reference)': 'Low'} occ {'None': 0.0, 'Low': 12.0, 'Medium': 70.7, 'High': 16.0, 'Critical': 1.3}
+ratio 0.30 {'Romania 2024': 7.3, 'Macron Leaks 2017': 3.3, 'Secondary Infektion (reference)': 1.9} {'Romania 2024': 'High', 'Macron Leaks 2017': 'Low', 'Secondary Infektion (reference)': 'Low'} occ {'None': 0.0, 'Low': 18.8, 'Medium': 75.3, 'High': 5.8, 'Critical': 0.0}
+ratio 0.50 {'Romania 2024': 10.0, 'Macron Leaks 2017': 5.7, 'Secondary Infektion (reference)': 2.5} {'Romania 2024': 'Critical', 'Macron Leaks 2017': 'Medium', 'Secondary Infektion (reference)': 'Low'} occ {'None': 0.0, 'Low': 11.1, 'Medium': 61.9, 'High': 18.2, 'Critical': 8.9}
+
+Monte Carlo (10,000 draws, +/-20% independent weights): ordering preserved 100.0%
+{'Romania 2024': {'High': 82.4, 'Critical': 17.6}, 'Macron Leaks 2017': {'Low': 25.1, 'Medium': 74.9}, 'Secondary Infektion (reference)': {'Low': 100.0}}

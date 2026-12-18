@@ -1,0 +1,1930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CWSI Analyst Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: analyst console in five pages. Inputs on the left, results on the right in the four layers of Section 4.4; the AI assistant runs in three steps; the report is laid out for A4. */
+:root {
+  --bg: #f3f5f7;
+  --panel: #ffffff;
+  --ink: #17212b;
+  --muted: #5b6876;
+  --line: #d5dce3;
+  --accent: #1f4e79;
+  --accent-soft: #e3ecf5;
+  --sev-none: #8a96a3;
+  --sev-low: #2e7d4f;
+  --sev-medium: #96600f;
+  --sev-high: #c2410c;
+  --sev-critical: #9f1239;
+  --chip-ink: #ffffff;
+  --ok: #1e7a4f; --ok-bg: #e3f3ea;
+  --warn: #8f5b00; --warn-bg: #fbf0d9;
+  --bad: #a8322d; --bad-bg: #f8e3e1;
+  --f-display: "Barlow Condensed", "DejaVu Sans Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Barlow", "DejaVu Sans", system-ui, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", "DejaVu Sans Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151b; --panel: #17202a; --ink: #e6ebf0; --muted: #9aa7b4; --line: #2b3742;
+    --accent: #7fb2e5; --accent-soft: #1d2d3d;
+    --sev-none: #7d8a97; --sev-low: #4caf78; --sev-medium: #d9a441; --sev-high: #ea7a45; --sev-critical: #e0567a;
+    --chip-ink: #0f151b; --ok: #6fcf9d; --ok-bg: #173327; --warn: #e6b452; --warn-bg: #3a2e14; --bad: #f08a83; --bad-bg: #3d1f1d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151b; --panel: #17202a; --ink: #e6ebf0; --muted: #9aa7b4; --line: #2b3742;
+  --accent: #7fb2e5; --accent-soft: #1d2d3d;
+  --sev-none: #7d8a97; --sev-low: #4caf78; --sev-medium: #d9a441; --sev-high: #ea7a45; --sev-critical: #e0567a;
+  --chip-ink: #0f151b; --ok: #6fcf9d; --ok-bg: #173327; --warn: #e6b452; --warn-bg: #3a2e14; --bad: #f08a83; --bad-bg: #3d1f1d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+input.vh:focus-visible + label.btn { outline: 2px solid var(--accent); outline-offset: 2px; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 40px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: 1.9rem; letter-spacing: 0.01em; margin: 0; }
+h2 { font-family: var(--f-display); font-size: 1.35rem; font-weight: 600; margin: 0; letter-spacing: 0.02em; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-size: 1.1rem; font-weight: 600; margin: 0; letter-spacing: 0.02em; }
+.sub { color: var(--muted); margin: 0; font-size: 0.92rem; max-width: 80ch; }
+.label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
+nav.tabs a { color: var(--muted); text-decoration: none; padding: 8px 12px; font-weight: 600; font-size: 0.92rem; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+nav.tabs a:hover { color: var(--ink); }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.page { display: grid; gap: 16px; }
+.pagehead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 20px; }
+.pagehead > div { display: grid; gap: 4px; min-width: 0; flex: 1 1 380px; }
+.pagehead > .presets, .pagehead > .row { flex: 1 1 auto; justify-content: flex-end; display: flex; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.presets button, .btn { font: inherit; font-size: 0.85rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  padding: 6px 11px; border-radius: 6px; cursor: pointer; }
+.presets button:hover, .btn:hover { border-color: var(--accent); }
+.presets button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+a.btn { text-decoration: none; display: inline-block; }
+.btn.primary { background: var(--accent); color: var(--panel); border-color: var(--accent); font-weight: 600; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .grid, .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 14px; min-width: 0; align-content: start; }
+.group { display: grid; gap: 10px; }
+.group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; }
+.fields .wide { grid-column: 1 / -1; }
+@media (max-width: 560px) { .fields { grid-template-columns: minmax(0, 1fr); } }
+.field { display: grid; gap: 3px; min-width: 0; }
+.field > span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+input[type="text"], input[type="date"], input[type="number"], textarea, select {
+  font: inherit; font-size: 0.88rem; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); min-width: 0; width: 100%; }
+textarea { min-height: 52px; resize: vertical; }
+.metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; }
+.metric .name { font-weight: 600; }
+.metric .name small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; font-family: var(--f-mono); font-size: 0.82rem; min-width: 2.3em; padding: 5px 6px; border: 0; border-right: 1px solid var(--line);
+  background: transparent; color: var(--ink); cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+.seg button.x[aria-pressed="true"] { background: var(--muted); }
+details.ev { grid-column: 1 / -1; }
+details.ev summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
+details.ev .evgrid { display: grid; gap: 6px; margin-top: 6px; }
+.ailine { grid-column: 1 / -1; font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.envmode { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.envmode label { font-size: 0.85rem; display: inline-flex; gap: 6px; align-items: center; }
+.envsel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.envsel .pair { display: grid; grid-template-columns: minmax(0, 1fr) 6em; gap: 6px; }
+.note { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.reasons { display: grid; gap: 4px; font-size: 0.82rem; }
+.reasons div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; }
+.reasons b { font-family: var(--f-mono); font-weight: 500; }
+.layer1 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.score { font-family: var(--f-display); font-weight: 700; font-size: 4.2rem; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; font-family: var(--f-display); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 4px; color: var(--chip-ink); background: var(--sev-none); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.band-None { background: var(--sev-none); } .band-Low { background: var(--sev-low); } .band-Medium { background: var(--sev-medium); }
+.band-High { background: var(--sev-high); } .band-Critical { background: var(--sev-critical); }
+.resp { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+.prov { font-size: 0.88rem; margin-top: 4px; }
+.scale { position: relative; height: 26px; margin-top: 4px; }
+.scale .track { position: absolute; left: 0; right: 0; top: 9px; height: 8px; border-radius: 4px; overflow: hidden; display: flex; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.scale .track span { height: 100%; }
+.scale .int { position: absolute; top: 5px; height: 16px; border: 2px solid var(--ink); border-radius: 3px; }
+.scale .pt { position: absolute; top: 2px; width: 4px; height: 22px; background: var(--ink); border-radius: 2px; transform: translateX(-2px); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ticks { position: relative; height: 1.3em; font-family: var(--f-mono); font-size: 0.7rem; color: var(--muted); }
+.ticks span { position: absolute; top: 0; transform: translateX(-50%); }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+.subs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sub-card { border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: grid; gap: 6px; }
+.sub-card .v { font-family: var(--f-display); font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--accent-soft); border-radius: 3px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--accent); }
+.vector { font-family: var(--f-mono); font-size: 0.84rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; white-space: normal; overflow-wrap: anywhere; }
+@media (min-width: 901px) { #new-result, #demo-result { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; } }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.levels { display: grid; gap: 6px; }
+.lv { display: grid; grid-template-columns: 11em minmax(0, 1fr) 2.4em; gap: 10px; align-items: center; font-size: 0.85rem; }
+.cells { display: grid; gap: 3px; }
+.cells i { display: block; height: 12px; border-radius: 2px; background: var(--accent-soft); }
+.cells i.on { background: var(--accent); }
+.cells.x i { background: repeating-linear-gradient(45deg, var(--accent-soft), var(--accent-soft) 4px, transparent 4px, transparent 8px); }
+.lv code { font-family: var(--f-mono); font-size: 0.8rem; text-align: right; }
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cmp { border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: grid; gap: 4px; }
+.cmp .v { font-family: var(--f-display); font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.effects { font-size: 0.84rem; display: grid; gap: 3px; }
+.effects span { font-family: var(--f-mono); }
+textarea.record { min-height: 150px; font-family: var(--f-mono); font-size: 0.75rem; background: var(--bg); }
+.toast { font-size: 0.8rem; color: var(--muted); min-height: 1.2em; }
+.empty { border: 1px dashed var(--line); border-radius: 8px; padding: 18px; color: var(--muted); font-size: 0.9rem; }
+.pill { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.pill.ok { color: var(--ok); background: var(--ok-bg); }
+.pill.warn { color: var(--warn); background: var(--warn-bg); }
+.pill.bad { color: var(--bad); background: var(--bad-bg); }
+.pill.plain { color: var(--muted); border-color: var(--line); }
+.status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); }
+.status > span:last-child { flex: 1 1 0; min-width: 0; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--sev-none); flex: none; }
+.dot.on { background: var(--sev-low); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.86rem; }
+thead th { font-size: 0.75rem; font-weight: 600; color: var(--muted); background: var(--bg); text-transform: uppercase; letter-spacing: 0.04em; }
+thead th small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+td.lvcell { white-space: nowrap; }
+.lvtag { font-family: var(--f-mono); font-weight: 500; font-size: 0.9rem; }
+.stab { font-size: 0.75rem; color: var(--muted); margin-left: 4px; }
+.infobtn { font: inherit; font-size: 0.72rem; margin-left: 6px; padding: 1px 7px; min-height: 24px; min-width: 24px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--accent); cursor: pointer; }
+.infobtn:hover { border-color: var(--accent); }
+#page-indices .row { min-width: 0; max-width: 100%; }
+#page-indices select { min-width: 0; max-width: 100%; }
+.decision { display: grid; gap: 5px; min-width: 13em; }
+.decision .row { gap: 6px; }
+.decision select { width: auto; }
+.decision label { font-size: 0.8rem; display: inline-flex; gap: 5px; align-items: center; }
+.srclist { display: grid; gap: 8px; }
+.src { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
+.src.off { border-style: dashed; background: var(--bg); }
+.src .meta { font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.src a { color: var(--accent); overflow-wrap: anywhere; }
+.src details { grid-column: 2; font-size: 0.8rem; color: var(--muted); }
+.steps { display: grid; gap: 16px; }
+.stepnum { font-family: var(--f-mono); color: var(--accent); margin-right: 6px; }
+.busy { font-size: 0.85rem; color: var(--muted); }
+.err { color: var(--bad); font-size: 0.85rem; }
+dialog { border: 1px solid var(--line); border-radius: 10px; padding: 0; max-width: min(760px, calc(100vw - 32px)); width: 100%; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgba(10, 15, 20, 0.45); }
+.dlg { padding: 16px; display: grid; gap: 12px; max-height: 80vh; overflow-y: auto; }
+.dlg .run { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
+.quote { border-left: 3px solid var(--line); padding-left: 10px; font-size: 0.86rem; display: grid; gap: 3px; }
+.quote.ok { border-left-color: var(--ok); } .quote.warn { border-left-color: var(--warn); } .quote.bad { border-left-color: var(--bad); }
+.quote cite { font-style: normal; font-size: 0.78rem; color: var(--muted); }
+.quote a { color: var(--accent); }
+.callout { border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 8px 12px; border-radius: 4px; font-size: 0.86rem; }
+/* rubrics */
+.rubtext { display: grid; gap: 8px; font-size: 0.88rem; max-width: 95ch; }
+.rubtext p { margin: 0; }
+.rubtext ol, .rubtext ul { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.rubk { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rubk h4 { margin: 0; font-family: var(--f-display); font-size: 1rem; font-weight: 600; }
+.rubk h4 small { color: var(--muted); font-weight: 400; }
+table.rub { min-width: 640px; }
+table.rub td:first-child { white-space: nowrap; }
+table.rub tr.xrow td { background: var(--bg); color: var(--muted); }
+.rubjump { display: flex; flex-wrap: wrap; gap: 6px; }
+.tier { font-family: var(--f-mono); }
+mark.hl { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+footer { font-size: 0.78rem; color: var(--muted); }
+/* report */
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 24px; display: grid; gap: 18px; max-width: 900px; width: 100%; justify-self: center; }
+.report header { display: grid; gap: 4px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+.report .rmeta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 16px; font-size: 0.85rem; }
+.report .rmeta div span { display: block; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.report section { display: grid; gap: 8px; }
+.report h3 { break-after: avoid; }
+.report .mlist { display: grid; }
+.report .mrow { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 4px 16px; padding: 8px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+.report .mrow:last-child { border-bottom: 1px solid var(--line); }
+.report .mname { font-weight: 600; }
+.report .mname .k { font-size: 1.1rem; }
+.report .mbody { display: grid; gap: 4px; font-size: 0.86rem; min-width: 0; overflow-wrap: anywhere; }
+.report .mbody p { margin: 0; white-space: pre-line; }
+.report .lab { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.report td, .report p { overflow-wrap: anywhere; }
+.report table th, .report table td { font-size: 0.8rem; }
+.report .layers { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.report .small { font-size: 0.78rem; color: var(--muted); }
+.report .k { font-family: var(--f-mono); }
+@media (max-width: 640px) { .report .rmeta { grid-template-columns: minmax(0, 1fr); } .report { padding: 14px; } }
+@media (max-width: 520px) { .score { font-size: 3.2rem; } .subs, .compare, .envsel { grid-template-columns: minmax(0, 1fr); } .lv { grid-template-columns: 8em minmax(0, 1fr) 2.2em; } }
+@media (prefers-reduced-motion: no-preference) { .bar span, .scale .pt { transition: all 0.25s ease; } }
+@media print {
+  @page { size: A4; margin: 14mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt sans-serif; color: #555555; } }
+  :root, :root[data-theme] { --bg: #ffffff; --panel: #ffffff; --ink: #111111; --muted: #4a4a4a; --line: #c8c8c8; --accent: #1f4e79; --accent-soft: #e3ecf5;
+    --sev-none: #8a96a3; --sev-low: #2e7d4f; --sev-medium: #96600f; --sev-high: #c2410c; --sev-critical: #9f1239; --chip-ink: #ffffff; color-scheme: light; }
+  body { padding: 0; font-size: 11pt; background: #fff; }
+  header.top, nav.tabs, .page:not(#page-report), .no-print, footer.app { display: none !important; }
+  #page-report { display: block !important; }
+  .report { border: 0; padding: 0; max-width: none; }
+  .report .mrow { break-inside: auto; }
+  .report .mbody { display: block; }
+  .report .mbody p + p { margin-top: 4pt; }
+  .report .mbody p { break-inside: avoid; }
+  .report p, .report td { orphans: 3; widows: 3; }
+  .report, .report section, .report .mlist { display: block; }
+  .report section { margin-bottom: 14pt; }
+  .report section > * + * { margin-top: 6pt; }
+  .report header { display: block; margin-bottom: 12pt; }
+  .report .rmeta { margin-top: 6pt; }
+  a { color: inherit; }
+  body[data-page="rubrics"] #page-report { display: none !important; }
+  body[data-page="rubrics"] #page-rubrics { display: block !important; }
+  #page-rubrics .panel { border: 0; padding: 0; display: block; margin-bottom: 10pt; }
+  #page-rubrics .panel > * + * { margin-top: 6pt; }
+  #page-rubrics .tablewrap { overflow: visible; border: 0; }
+  table.rub { min-width: 0; }
+  table.rub th, table.rub td { font-size: 8pt; padding: 3pt 5pt; }
+  table.rub tr { break-inside: avoid; }
+  .rubk h4 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>CWSI Analyst Console</h1>
+      <p class="sub">Cognitive Warfare Severity Index, version 1.0. The analyst sets each level against the rubrics of Appendix C; the score follows Equations (4.1) to (4.8).</p>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#demo" data-page="demo">Demonstration cases</a>
+    <a href="#new" data-page="new">New assessment</a>
+    <a href="#ai" data-page="ai">AI assistant</a>
+    <a href="#rubrics" data-page="rubrics">Rubrics</a>
+    <a href="#indices" data-page="indices">Anchor indices</a>
+    <a href="#report" data-page="report">Report</a>
+  </nav>
+
+  <!-- ===================== Demonstration cases ===================== -->
+  <section class="page" id="page-demo" hidden>
+    <div class="pagehead">
+      <div><h2>Demonstration cases</h2><p class="sub">The assessments of Chapter 5 and Appendix E. The evidence of each metric is under <b>Evidence and source</b>, below the metric; the Report page shows the whole case. Any level can be changed to see its effect.</p></div>
+      <div class="presets" role="group" aria-label="Demonstration cases">
+        <button type="button" data-preset="rou">Romania 2024</button>
+        <button type="button" data-preset="rouEarly">Romania, 22 Nov 2024</button>
+        <button type="button" data-preset="mac">Macron Leaks 2017</button>
+        <button type="button" data-preset="si">Secondary Infektion</button>
+        <button type="button" data-preset="rouPrt">Romania for Portugal 2025</button>
+        <button type="button" data-preset="macPrt">Macron Leaks for Portugal 2025</button>
+      </div>
+    </div>
+    <div class="grid">
+      <section class="panel" id="demo-sheet" aria-label="Scoring sheet"></section>
+      <section class="panel" id="demo-result" aria-label="Assessment result" aria-live="polite"></section>
+    </div>
+  </section>
+
+  <!-- ===================== New assessment ===================== -->
+  <section class="page" id="page-new" hidden>
+    <div class="pagehead">
+      <div><h2>New assessment</h2><p class="sub">A blank scoring sheet (Table C-7). Set all six metrics, using X where the evidence at the epoch supports no level. Levels sent from the AI assistant arrive here already confirmed by the analyst.</p></div>
+      <div class="row">
+        <button type="button" class="btn" id="new-clear">Clear sheet</button>
+        <a class="btn" href="#report" id="new-report">Open report</a>
+      </div>
+    </div>
+    <div class="grid">
+      <section class="panel" id="new-sheet" aria-label="Scoring sheet"></section>
+      <section class="panel" id="new-result" aria-label="Assessment result" aria-live="polite"></section>
+    </div>
+  </section>
+
+  <!-- ===================== AI assistant ===================== -->
+  <section class="page" id="page-ai" hidden>
+    <div class="pagehead">
+      <div><h2>AI assistant</h2><p class="sub">Three language models propose a level for each metric from open sources, with verbatim quotations that are checked against the sources. The analyst approves the sources, reviews every proposal and decides every level.</p></div>
+    </div>
+    <div class="status" id="ai-status"><span class="dot"></span><span>Checking the AI module…</span></div>
+    <div class="steps">
+      <section class="panel" id="ai-step1" aria-label="Campaign">
+        <h3><span class="stepnum">1</span>Campaign</h3>
+        <div class="fields">
+          <label class="field"><span>Campaign name</span><input type="text" id="ai-name" maxlength="120" placeholder="e.g. Doppelganger 2024"></label>
+          <label class="field"><span>Scoring epoch (date of knowledge)</span><input type="date" id="ai-epoch"></label>
+          <label class="field wide"><span>Target audience and objective</span><input type="text" id="ai-audience" maxlength="300" placeholder="e.g. German voters before the European elections"></label>
+          <label class="field wide"><span>Description and scope</span><textarea id="ai-desc" maxlength="2000" placeholder="What the campaign did, who reported it, and which activities are in scope"></textarea></label>
+          <div class="field wide"><span>Search queries (one to three; the sources must be published by the epoch)</span>
+            <div class="grid2" style="gap:6px;grid-template-columns:minmax(0,1fr)">
+              <input type="text" id="ai-q1" maxlength="200" aria-label="Search query 1">
+              <input type="text" id="ai-q2" maxlength="200" aria-label="Search query 2">
+              <input type="text" id="ai-q3" maxlength="200" aria-label="Search query 3">
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" id="ai-suggest">Suggest queries from the name</button>
+          <button type="button" class="btn primary" id="ai-search">Search sources</button>
+          <span class="note">or</span>
+          <input type="file" id="ai-import" accept=".json,application/json" class="vh">
+          <label class="btn" for="ai-import" style="cursor:pointer">Import results file (…__painel.json)</label>
+        </div>
+        <div class="busy" id="ai-busy1" hidden></div>
+        <div class="err" id="ai-err1" hidden></div>
+      </section>
+
+      <section class="panel" id="ai-step2" aria-label="Sources" hidden>
+        <div class="row" style="justify-content:space-between"><h3><span class="stepnum">2</span>Sources found</h3><span class="note" id="ai-srccount"></span></div>
+        <p class="note">Untick any source that is irrelevant or concerns another person or event. Very long texts (data files, feeds or long reports) and, for a past epoch, sources without a publication date start unticked: open the link, confirm what it is and that the date is before the epoch, then tick it. If the same document appears twice, tick only one. Personal profiles are listed but their text is not kept and cannot be sent. Only the ticked sources are sent to the models.</p>
+        <div class="srclist" id="ai-sources"></div>
+        <div class="row">
+          <label class="note" for="ai-reps">Repetitions per model</label>
+          <select id="ai-reps" style="width:auto"><option value="1">1 (about 1 minute)</option><option value="3">3 (stability check, about 3 minutes)</option></select>
+          <span class="note" id="ai-cost"></span>
+        </div>
+        <div class="row"><button type="button" class="btn primary" id="ai-run">Request proposals</button><button type="button" class="btn" id="ai-cancel" hidden>Cancel</button></div>
+        <div class="busy" id="ai-busy2" hidden></div>
+        <div class="err" id="ai-err2" hidden></div>
+      </section>
+
+      <section class="panel" id="ai-step3" aria-label="Proposals" hidden>
+        <div class="row" style="justify-content:space-between"><h3><span class="stepnum">3</span>Proposals and the analyst's decision</h3><span class="note" id="ai-runinfo"></span></div>
+        <div class="callout">Agreement between models is not verification. In the test of 11 November 2026, the three models agreed on a Perception Impact level for Romania 2024 that the analyst rejected. Every metric must be confirmed or changed here, and a change needs a reason.</div>
+        <div class="tablewrap"><table id="ai-table"></table></div>
+        <details><summary class="note" style="cursor:pointer">Sources sent to the models</summary><div class="srclist" id="ai-sources-used" style="margin-top:8px"></div></details>
+        <div class="row">
+          <button type="button" class="btn primary" id="ai-send" disabled>Send to new assessment</button>
+          <span class="note" id="ai-confirmcount"></span>
+        </div>
+      </section>
+    </div>
+    <dialog id="info-dlg" aria-labelledby="info-title"><div class="dlg"><div class="row" style="justify-content:space-between"><h3 id="info-title"></h3><button type="button" class="btn" id="info-close">Close</button></div><div id="info-body"></div></div></dialog>
+  </section>
+
+  <!-- ===================== Rubrics ===================== -->
+  <section class="page" id="page-rubrics" hidden>
+    <div class="pagehead">
+      <div><h2>Scoring rubrics</h2><p class="sub">The rules for assigning each level: Appendix C of the dissertation, with the clarifications approved up to 12 November 2026. Keep this page open while you set the levels or review the AI proposals.</p></div>
+      <div class="row no-print"><button type="button" class="btn" id="rub-print">Print or save as PDF</button></div>
+    </div>
+    <div class="rubjump no-print" id="rub-jump" aria-label="Go to a metric"></div>
+    <section class="panel" aria-label="Reviewing AI proposals"><h3>When you review the AI proposals</h3><div class="rubtext" id="rub-review"></div></section>
+    <section class="panel" aria-label="General rules"><h3>General rules</h3><div class="rubtext" id="rub-general"></div></section>
+    <section class="panel" aria-label="Execution metrics"><h3>Execution metrics</h3><div class="rubtext" id="rub-exec"></div><div id="rub-exec-k"></div></section>
+    <section class="panel" aria-label="Cognitive Impact metrics"><h3>Cognitive Impact metrics</h3><div class="rubtext" id="rub-impact"></div><div id="rub-impact-k"></div></section>
+    <section class="panel" aria-label="Environmental Modifiers"><h3>Environmental Modifiers</h3><div class="rubtext" id="rub-em"></div></section>
+  </section>
+
+  <!-- ===================== Anchor indices ===================== -->
+  <section class="page" id="page-indices" hidden>
+    <div class="pagehead">
+      <div><h2>Anchor indices</h2><p class="sub">Values of the 36 countries of the reference set (members of NATO and of the European Union) for each edition of each anchor of Table D-1. Terciles are computed here with the rule of Appendix D, so a new edition can be added without changing the instrument (Section 4.2.5).</p></div>
+      <div class="row"><button type="button" class="btn" id="idx-export">Download data (CSV)</button></div>
+    </div>
+    <div class="grid2">
+      <section class="panel">
+        <h3>Editions loaded</h3>
+        <div class="tablewrap"><table id="idx-editions"></table></div>
+        <p class="note" id="idx-setnote"></p>
+      </section>
+      <section class="panel">
+        <h3>Import an edition</h3>
+        <p class="note">A CSV file with the columns <code>anchor, edition, iso, value</code>, and optionally <code>country, source, data_year</code>. Anchors: SP1, SP2, ML1, ML2, IR1, IR2. Values must be oriented so that higher means more of the condition (more polarisation, more literacy, more resilience); invert the sign where the source runs the other way, as for v2smpolsoc. Countries are ISO 3166-1 alpha-3 codes; codes outside the reference set are ignored.</p>
+        <div class="row">
+          <input type="file" id="idx-file" accept=".csv,text/csv" class="vh">
+          <label class="btn" for="idx-file" style="cursor:pointer">Choose CSV file</label>
+          <span class="note" id="idx-filename"></span>
+        </div>
+        <div id="idx-preview"></div>
+      </section>
+    </div>
+    <section class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h3>Edition viewer</h3>
+        <div class="row">
+          <label class="note" for="idx-anchor">Anchor</label><select id="idx-anchor" style="width:auto"></select>
+          <label class="note" for="idx-edition">Edition</label><select id="idx-edition" style="width:auto"></select>
+        </div>
+      </div>
+      <p class="note" id="idx-cuts"></p>
+      <div class="tablewrap"><table id="idx-table"></table></div>
+    </section>
+  </section>
+
+  <!-- ===================== Report ===================== -->
+  <section class="page" id="page-report" hidden>
+    <div class="pagehead no-print">
+      <div><h2>Report</h2><p class="sub">Everything recorded for one assessment, laid out for A4. Export PDF opens the browser's print dialog: choose "Save as PDF".</p></div>
+      <div class="row">
+        <label class="note" for="rep-src">Assessment</label>
+        <select id="rep-src" style="width:auto"><option value="new">New assessment</option><option value="demo">Demonstration case shown</option></select>
+        <button type="button" class="btn primary" id="rep-pdf">Export PDF</button>
+        <button type="button" class="btn" id="rep-json">Download JSON</button>
+      </div>
+    </div>
+    <article class="report" id="report"></article>
+  </section>
+
+  <dialog id="rub-dlg" aria-labelledby="rub-title"><div class="dlg"><div class="row" style="justify-content:space-between"><h3 id="rub-title"></h3><button type="button" class="btn" id="rub-close">Close</button></div><div id="rub-body" style="display:grid;gap:10px"></div></div></dialog>
+  <footer class="app">Equations of Chapter 4 and parameters of Table F-1 (CVSS v3.1 form, unchanged scope). The rating alone is never reported: every assessment shows the rating, the score, both sub-scores and the vector.</footer>
+</div>
+
+<script type="text/csv" id="anchor-data">
+anchor,edition,iso,country,value,raw_value,source
+SP1,2016,SWE,Sweden,-1.08,1.08,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,ALB,Albania,0.437,-0.437,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,POL,Poland,2.591,-2.591,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,USA,United States,0.638,-0.638,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,PRT,Portugal,-0.526,0.526,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,CAN,Canada,-0.983,0.983,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,FRA,France,1.157,-1.157,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,DEU,Germany,-0.798,0.798,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,IRL,Ireland,-0.428,0.428,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,ITA,Italy,0.838,-0.838,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,LVA,Latvia,-0.626,0.626,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,NLD,Netherlands,-0.031,0.031,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,ESP,Spain,0.941,-0.941,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,TUR,Türkiye,2.679,-2.679,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,GBR,United Kingdom,1.067,-1.067,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,AUT,Austria,-0.599,0.599,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,BEL,Belgium,-0.126,0.126,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,BGR,Bulgaria,-0.277,0.277,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,HRV,Croatia,0.454,-0.454,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,CYP,Cyprus,-1.171,1.171,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,CZE,Czechia,-0.419,0.419,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,DNK,Denmark,-1.935,1.935,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,EST,Estonia,-1.141,1.141,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,FIN,Finland,-2.605,2.605,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,GRC,Greece,1.164,-1.164,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,ISL,Iceland,-2.226,2.226,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,LTU,Lithuania,-2.108,2.108,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,LUX,Luxembourg,-2.412,2.412,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,MKD,North Macedonia,2.106,-2.106,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,MLT,Malta,1.077,-1.077,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,MNE,Montenegro,1.67,-1.67,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,NOR,Norway,-1.704,1.704,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,ROU,Romania,-0.027,0.027,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,SVK,Slovakia,0.344,-0.344,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,SVN,Slovenia,1.373,-1.373,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2016,HUN,Hungary,2.902,-2.902,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP2,2016,SWE,Sweden,-1.757,-1.757,"V-Dem v16, v2cacamps"
+SP2,2016,ALB,Albania,-1.627,-1.627,"V-Dem v16, v2cacamps"
+SP2,2016,POL,Poland,2.617,2.617,"V-Dem v16, v2cacamps"
+SP2,2016,USA,United States,1.08,1.08,"V-Dem v16, v2cacamps"
+SP2,2016,PRT,Portugal,-2.26,-2.26,"V-Dem v16, v2cacamps"
+SP2,2016,CAN,Canada,-1.362,-1.362,"V-Dem v16, v2cacamps"
+SP2,2016,FRA,France,0.296,0.296,"V-Dem v16, v2cacamps"
+SP2,2016,DEU,Germany,-1.49,-1.49,"V-Dem v16, v2cacamps"
+SP2,2016,IRL,Ireland,-2.925,-2.925,"V-Dem v16, v2cacamps"
+SP2,2016,ITA,Italy,0.281,0.281,"V-Dem v16, v2cacamps"
+SP2,2016,LVA,Latvia,-2.637,-2.637,"V-Dem v16, v2cacamps"
+SP2,2016,NLD,Netherlands,-1.26,-1.26,"V-Dem v16, v2cacamps"
+SP2,2016,ESP,Spain,-0.579,-0.579,"V-Dem v16, v2cacamps"
+SP2,2016,TUR,Türkiye,3.94,3.94,"V-Dem v16, v2cacamps"
+SP2,2016,GBR,United Kingdom,-0.828,-0.828,"V-Dem v16, v2cacamps"
+SP2,2016,AUT,Austria,-0.403,-0.403,"V-Dem v16, v2cacamps"
+SP2,2016,BEL,Belgium,-1.596,-1.596,"V-Dem v16, v2cacamps"
+SP2,2016,BGR,Bulgaria,-0.919,-0.919,"V-Dem v16, v2cacamps"
+SP2,2016,HRV,Croatia,0.663,0.663,"V-Dem v16, v2cacamps"
+SP2,2016,CYP,Cyprus,0.224,0.224,"V-Dem v16, v2cacamps"
+SP2,2016,CZE,Czechia,-1.531,-1.531,"V-Dem v16, v2cacamps"
+SP2,2016,DNK,Denmark,-3.236,-3.236,"V-Dem v16, v2cacamps"
+SP2,2016,EST,Estonia,-1.625,-1.625,"V-Dem v16, v2cacamps"
+SP2,2016,FIN,Finland,-1.376,-1.376,"V-Dem v16, v2cacamps"
+SP2,2016,GRC,Greece,-0.474,-0.474,"V-Dem v16, v2cacamps"
+SP2,2016,ISL,Iceland,-0.851,-0.851,"V-Dem v16, v2cacamps"
+SP2,2016,LTU,Lithuania,-2.509,-2.509,"V-Dem v16, v2cacamps"
+SP2,2016,LUX,Luxembourg,-2.3,-2.3,"V-Dem v16, v2cacamps"
+SP2,2016,MKD,North Macedonia,1.924,1.924,"V-Dem v16, v2cacamps"
+SP2,2016,MLT,Malta,1.63,1.63,"V-Dem v16, v2cacamps"
+SP2,2016,MNE,Montenegro,1.404,1.404,"V-Dem v16, v2cacamps"
+SP2,2016,NOR,Norway,-2.031,-2.031,"V-Dem v16, v2cacamps"
+SP2,2016,ROU,Romania,0.185,0.185,"V-Dem v16, v2cacamps"
+SP2,2016,SVK,Slovakia,-0.602,-0.602,"V-Dem v16, v2cacamps"
+SP2,2016,SVN,Slovenia,0.313,0.313,"V-Dem v16, v2cacamps"
+SP2,2016,HUN,Hungary,1.793,1.793,"V-Dem v16, v2cacamps"
+IR2,2016,SWE,Sweden,0.972,0.972,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,ALB,Albania,0.759,0.759,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,POL,Poland,0.722,0.722,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,USA,United States,0.948,0.948,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,PRT,Portugal,0.973,0.973,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,CAN,Canada,0.933,0.933,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,FRA,France,0.97,0.97,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,DEU,Germany,0.979,0.979,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,IRL,Ireland,0.974,0.974,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,ITA,Italy,0.95,0.95,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,LVA,Latvia,0.944,0.944,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,NLD,Netherlands,0.957,0.957,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,ESP,Spain,0.904,0.904,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,TUR,Türkiye,0.218,0.218,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,GBR,United Kingdom,0.947,0.947,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,AUT,Austria,0.966,0.966,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,BEL,Belgium,0.977,0.977,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,BGR,Bulgaria,0.774,0.774,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,HRV,Croatia,0.83,0.83,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,CYP,Cyprus,0.935,0.935,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,CZE,Czechia,0.916,0.916,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,DNK,Denmark,0.985,0.985,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,EST,Estonia,0.975,0.975,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,FIN,Finland,0.961,0.961,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,GRC,Greece,0.921,0.921,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,ISL,Iceland,0.925,0.925,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,LTU,Lithuania,0.941,0.941,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,LUX,Luxembourg,0.957,0.957,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,MKD,North Macedonia,0.564,0.564,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,MLT,Malta,0.804,0.804,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,MNE,Montenegro,0.787,0.787,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,NOR,Norway,0.979,0.979,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,ROU,Romania,0.891,0.891,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,SVK,Slovakia,0.931,0.931,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,SVN,Slovenia,0.931,0.931,"V-Dem v16, v2x_freexp_altinf"
+IR2,2016,HUN,Hungary,0.692,0.692,"V-Dem v16, v2x_freexp_altinf"
+SP1,2023,SWE,Sweden,-0.378,0.378,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,ALB,Albania,0.112,-0.112,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,POL,Poland,2.792,-2.792,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,USA,United States,1.492,-1.492,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,PRT,Portugal,-1.694,1.694,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,CAN,Canada,-0.765,0.765,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,FRA,France,1.169,-1.169,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,DEU,Germany,-0.38,0.38,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,IRL,Ireland,-0.488,0.488,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,ITA,Italy,0.78,-0.78,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,LVA,Latvia,-0.307,0.307,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,NLD,Netherlands,0.246,-0.246,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,ESP,Spain,2.599,-2.599,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,TUR,Türkiye,1.686,-1.686,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,GBR,United Kingdom,0.518,-0.518,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,AUT,Austria,-0.112,0.112,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,BEL,Belgium,-0.993,0.993,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,BGR,Bulgaria,1.511,-1.511,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,HRV,Croatia,0.228,-0.228,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,CYP,Cyprus,0.409,-0.409,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,CZE,Czechia,-0.259,0.259,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,DNK,Denmark,-2.278,2.278,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,EST,Estonia,-0.431,0.431,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,FIN,Finland,-1.155,1.155,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,GRC,Greece,0.613,-0.613,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,ISL,Iceland,-0.515,0.515,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,LTU,Lithuania,-1.257,1.257,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,LUX,Luxembourg,-1.959,1.959,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,MKD,North Macedonia,2.119,-2.119,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,MLT,Malta,1.077,-1.077,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,MNE,Montenegro,1.593,-1.593,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,NOR,Norway,-0.708,0.708,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,ROU,Romania,0.69,-0.69,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,SVK,Slovakia,2.644,-2.644,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,SVN,Slovenia,1.678,-1.678,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2023,HUN,Hungary,2.902,-2.902,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP2,2023,SWE,Sweden,-1.148,-1.148,"V-Dem v16, v2cacamps"
+SP2,2023,ALB,Albania,-0.622,-0.622,"V-Dem v16, v2cacamps"
+SP2,2023,POL,Poland,3.355,3.355,"V-Dem v16, v2cacamps"
+SP2,2023,USA,United States,1.454,1.454,"V-Dem v16, v2cacamps"
+SP2,2023,PRT,Portugal,-1.189,-1.189,"V-Dem v16, v2cacamps"
+SP2,2023,CAN,Canada,-0.058,-0.058,"V-Dem v16, v2cacamps"
+SP2,2023,FRA,France,0.933,0.933,"V-Dem v16, v2cacamps"
+SP2,2023,DEU,Germany,0.004,0.004,"V-Dem v16, v2cacamps"
+SP2,2023,IRL,Ireland,-2.49,-2.49,"V-Dem v16, v2cacamps"
+SP2,2023,ITA,Italy,0.247,0.247,"V-Dem v16, v2cacamps"
+SP2,2023,LVA,Latvia,-1.21,-1.21,"V-Dem v16, v2cacamps"
+SP2,2023,NLD,Netherlands,-0.091,-0.091,"V-Dem v16, v2cacamps"
+SP2,2023,ESP,Spain,0.178,0.178,"V-Dem v16, v2cacamps"
+SP2,2023,TUR,Türkiye,3.085,3.085,"V-Dem v16, v2cacamps"
+SP2,2023,GBR,United Kingdom,-0.281,-0.281,"V-Dem v16, v2cacamps"
+SP2,2023,AUT,Austria,-0.237,-0.237,"V-Dem v16, v2cacamps"
+SP2,2023,BEL,Belgium,-0.747,-0.747,"V-Dem v16, v2cacamps"
+SP2,2023,BGR,Bulgaria,0.538,0.538,"V-Dem v16, v2cacamps"
+SP2,2023,HRV,Croatia,0.753,0.753,"V-Dem v16, v2cacamps"
+SP2,2023,CYP,Cyprus,0.397,0.397,"V-Dem v16, v2cacamps"
+SP2,2023,CZE,Czechia,-0.351,-0.351,"V-Dem v16, v2cacamps"
+SP2,2023,DNK,Denmark,-1.645,-1.645,"V-Dem v16, v2cacamps"
+SP2,2023,EST,Estonia,-1.164,-1.164,"V-Dem v16, v2cacamps"
+SP2,2023,FIN,Finland,-1.204,-1.204,"V-Dem v16, v2cacamps"
+SP2,2023,GRC,Greece,-1.371,-1.371,"V-Dem v16, v2cacamps"
+SP2,2023,ISL,Iceland,-1.3,-1.3,"V-Dem v16, v2cacamps"
+SP2,2023,LTU,Lithuania,-0.931,-0.931,"V-Dem v16, v2cacamps"
+SP2,2023,LUX,Luxembourg,-1.887,-1.887,"V-Dem v16, v2cacamps"
+SP2,2023,MKD,North Macedonia,0.993,0.993,"V-Dem v16, v2cacamps"
+SP2,2023,MLT,Malta,0.897,0.897,"V-Dem v16, v2cacamps"
+SP2,2023,MNE,Montenegro,1.31,1.31,"V-Dem v16, v2cacamps"
+SP2,2023,NOR,Norway,-2.111,-2.111,"V-Dem v16, v2cacamps"
+SP2,2023,ROU,Romania,0.92,0.92,"V-Dem v16, v2cacamps"
+SP2,2023,SVK,Slovakia,0.551,0.551,"V-Dem v16, v2cacamps"
+SP2,2023,SVN,Slovenia,1.958,1.958,"V-Dem v16, v2cacamps"
+SP2,2023,HUN,Hungary,2.528,2.528,"V-Dem v16, v2cacamps"
+IR2,2023,SWE,Sweden,0.95,0.95,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,ALB,Albania,0.685,0.685,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,POL,Poland,0.659,0.659,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,USA,United States,0.936,0.936,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,PRT,Portugal,0.944,0.944,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,CAN,Canada,0.952,0.952,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,FRA,France,0.957,0.957,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,DEU,Germany,0.945,0.945,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,IRL,Ireland,0.974,0.974,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,ITA,Italy,0.859,0.859,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,LVA,Latvia,0.94,0.94,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,NLD,Netherlands,0.918,0.918,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,ESP,Spain,0.885,0.885,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,TUR,Türkiye,0.177,0.177,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,GBR,United Kingdom,0.936,0.936,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,AUT,Austria,0.93,0.93,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,BEL,Belgium,0.968,0.968,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,BGR,Bulgaria,0.782,0.782,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,HRV,Croatia,0.777,0.777,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,CYP,Cyprus,0.831,0.831,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,CZE,Czechia,0.958,0.958,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,DNK,Denmark,0.985,0.985,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,EST,Estonia,0.969,0.969,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,FIN,Finland,0.961,0.961,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,GRC,Greece,0.798,0.798,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,ISL,Iceland,0.912,0.912,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,LTU,Lithuania,0.908,0.908,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,LUX,Luxembourg,0.957,0.957,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,MKD,North Macedonia,0.732,0.732,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,MLT,Malta,0.827,0.827,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,MNE,Montenegro,0.85,0.85,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,NOR,Norway,0.949,0.949,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,ROU,Romania,0.763,0.763,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,SVK,Slovakia,0.933,0.933,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,SVN,Slovenia,0.805,0.805,"V-Dem v16, v2x_freexp_altinf"
+IR2,2023,HUN,Hungary,0.499,0.499,"V-Dem v16, v2x_freexp_altinf"
+SP1,2025,SWE,Sweden,-0.378,0.378,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,ALB,Albania,0.372,-0.372,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,POL,Poland,1.807,-1.807,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,USA,United States,1.58,-1.58,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,PRT,Portugal,-1.219,1.219,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,CAN,Canada,-0.765,0.765,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,FRA,France,1.511,-1.511,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,DEU,Germany,0.349,-0.349,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,IRL,Ireland,-0.055,0.055,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,ITA,Italy,1.202,-1.202,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,LVA,Latvia,-0.456,0.456,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,NLD,Netherlands,0.246,-0.246,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,ESP,Spain,2.123,-2.123,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,TUR,Türkiye,2.297,-2.297,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,GBR,United Kingdom,0.199,-0.199,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,AUT,Austria,0.069,-0.069,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,BEL,Belgium,-0.993,0.993,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,BGR,Bulgaria,1.398,-1.398,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,HRV,Croatia,0.228,-0.228,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,CYP,Cyprus,0.452,-0.452,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,CZE,Czechia,-0.091,0.091,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,DNK,Denmark,-2.142,2.142,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,EST,Estonia,-0.17,0.17,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,FIN,Finland,-0.61,0.61,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,GRC,Greece,0.613,-0.613,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,ISL,Iceland,-1.475,1.475,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,LTU,Lithuania,-0.895,0.895,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,LUX,Luxembourg,-1.959,1.959,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,MKD,North Macedonia,1.767,-1.767,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,MLT,Malta,1.077,-1.077,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,MNE,Montenegro,1.593,-1.593,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,NOR,Norway,-1.393,1.393,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,ROU,Romania,2.043,-2.043,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,SVK,Slovakia,2.644,-2.644,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,SVN,Slovenia,1.678,-1.678,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP1,2025,HUN,Hungary,2.902,-2.902,"V-Dem v16, v2smpolsoc (sign inverted: higher = more polarised)"
+SP2,2025,SWE,Sweden,-0.668,-0.668,"V-Dem v16, v2cacamps"
+SP2,2025,ALB,Albania,-0.616,-0.616,"V-Dem v16, v2cacamps"
+SP2,2025,POL,Poland,3.355,3.355,"V-Dem v16, v2cacamps"
+SP2,2025,USA,United States,2.3,2.3,"V-Dem v16, v2cacamps"
+SP2,2025,PRT,Portugal,-0.641,-0.641,"V-Dem v16, v2cacamps"
+SP2,2025,CAN,Canada,-0.399,-0.399,"V-Dem v16, v2cacamps"
+SP2,2025,FRA,France,1.43,1.43,"V-Dem v16, v2cacamps"
+SP2,2025,DEU,Germany,0.191,0.191,"V-Dem v16, v2cacamps"
+SP2,2025,IRL,Ireland,-2.49,-2.49,"V-Dem v16, v2cacamps"
+SP2,2025,ITA,Italy,0.748,0.748,"V-Dem v16, v2cacamps"
+SP2,2025,LVA,Latvia,-1.348,-1.348,"V-Dem v16, v2cacamps"
+SP2,2025,NLD,Netherlands,-0.091,-0.091,"V-Dem v16, v2cacamps"
+SP2,2025,ESP,Spain,-0.092,-0.092,"V-Dem v16, v2cacamps"
+SP2,2025,TUR,Türkiye,3.362,3.362,"V-Dem v16, v2cacamps"
+SP2,2025,GBR,United Kingdom,-0.281,-0.281,"V-Dem v16, v2cacamps"
+SP2,2025,AUT,Austria,-0.088,-0.088,"V-Dem v16, v2cacamps"
+SP2,2025,BEL,Belgium,-0.98,-0.98,"V-Dem v16, v2cacamps"
+SP2,2025,BGR,Bulgaria,1.288,1.288,"V-Dem v16, v2cacamps"
+SP2,2025,HRV,Croatia,1.195,1.195,"V-Dem v16, v2cacamps"
+SP2,2025,CYP,Cyprus,0.512,0.512,"V-Dem v16, v2cacamps"
+SP2,2025,CZE,Czechia,-0.131,-0.131,"V-Dem v16, v2cacamps"
+SP2,2025,DNK,Denmark,-1.645,-1.645,"V-Dem v16, v2cacamps"
+SP2,2025,EST,Estonia,-1.743,-1.743,"V-Dem v16, v2cacamps"
+SP2,2025,FIN,Finland,-1.204,-1.204,"V-Dem v16, v2cacamps"
+SP2,2025,GRC,Greece,-1.056,-1.056,"V-Dem v16, v2cacamps"
+SP2,2025,ISL,Iceland,-1.473,-1.473,"V-Dem v16, v2cacamps"
+SP2,2025,LTU,Lithuania,-0.869,-0.869,"V-Dem v16, v2cacamps"
+SP2,2025,LUX,Luxembourg,-1.849,-1.849,"V-Dem v16, v2cacamps"
+SP2,2025,MKD,North Macedonia,0.953,0.953,"V-Dem v16, v2cacamps"
+SP2,2025,MLT,Malta,0.897,0.897,"V-Dem v16, v2cacamps"
+SP2,2025,MNE,Montenegro,0.816,0.816,"V-Dem v16, v2cacamps"
+SP2,2025,NOR,Norway,-2.111,-2.111,"V-Dem v16, v2cacamps"
+SP2,2025,ROU,Romania,2.553,2.553,"V-Dem v16, v2cacamps"
+SP2,2025,SVK,Slovakia,1.417,1.417,"V-Dem v16, v2cacamps"
+SP2,2025,SVN,Slovenia,2.044,2.044,"V-Dem v16, v2cacamps"
+SP2,2025,HUN,Hungary,2.471,2.471,"V-Dem v16, v2cacamps"
+IR2,2025,SWE,Sweden,0.946,0.946,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,ALB,Albania,0.673,0.673,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,POL,Poland,0.917,0.917,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,USA,United States,0.729,0.729,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,PRT,Portugal,0.899,0.899,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,CAN,Canada,0.933,0.933,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,FRA,France,0.959,0.959,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,DEU,Germany,0.914,0.914,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,IRL,Ireland,0.97,0.97,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,ITA,Italy,0.756,0.756,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,LVA,Latvia,0.932,0.932,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,NLD,Netherlands,0.91,0.91,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,ESP,Spain,0.843,0.843,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,TUR,Türkiye,0.179,0.179,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,GBR,United Kingdom,0.833,0.833,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,AUT,Austria,0.918,0.918,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,BEL,Belgium,0.969,0.969,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,BGR,Bulgaria,0.754,0.754,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,HRV,Croatia,0.743,0.743,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,CYP,Cyprus,0.812,0.812,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,CZE,Czechia,0.947,0.947,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,DNK,Denmark,0.98,0.98,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,EST,Estonia,0.969,0.969,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,FIN,Finland,0.946,0.946,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,GRC,Greece,0.81,0.81,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,ISL,Iceland,0.846,0.846,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,LTU,Lithuania,0.917,0.917,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,LUX,Luxembourg,0.957,0.957,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,MKD,North Macedonia,0.664,0.664,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,MLT,Malta,0.829,0.829,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,MNE,Montenegro,0.853,0.853,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,NOR,Norway,0.953,0.953,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,ROU,Romania,0.777,0.777,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,SVK,Slovakia,0.765,0.765,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,SVN,Slovenia,0.691,0.691,"V-Dem v16, v2x_freexp_altinf"
+IR2,2025,HUN,Hungary,0.493,0.493,"V-Dem v16, v2x_freexp_altinf"
+IR1,RSF2017,NOR,Norway,92.4,"92,4",RSF 2017 official CSV (score; rank 1 of 180)
+IR1,RSF2017,SWE,Sweden,91.73,"91,73",RSF 2017 official CSV (score; rank 2 of 180)
+IR1,RSF2017,FIN,Finland,91.08,"91,08",RSF 2017 official CSV (score; rank 3 of 180)
+IR1,RSF2017,DNK,Denmark,89.64,"89,64",RSF 2017 official CSV (score; rank 4 of 180)
+IR1,RSF2017,NLD,Netherlands,88.72,"88,72",RSF 2017 official CSV (score; rank 5 of 180)
+IR1,RSF2017,BEL,Belgium,87.25,"87,25",RSF 2017 official CSV (score; rank 9 of 180)
+IR1,RSF2017,ISL,Iceland,86.97,"86,97",RSF 2017 official CSV (score; rank 10 of 180)
+IR1,RSF2017,AUT,Austria,86.53,"86,53",RSF 2017 official CSV (score; rank 11 of 180)
+IR1,RSF2017,EST,Estonia,86.45,"86,45",RSF 2017 official CSV (score; rank 12 of 180)
+IR1,RSF2017,IRL,Ireland,85.92,"85,92",RSF 2017 official CSV (score; rank 14 of 180)
+IR1,RSF2017,LUX,Luxembourg,85.28,"85,28",RSF 2017 official CSV (score; rank 15 of 180)
+IR1,RSF2017,DEU,Germany,85.03,"85,03",RSF 2017 official CSV (score; rank 16 of 180)
+IR1,RSF2017,SVK,Slovakia,84.49,"84,49",RSF 2017 official CSV (score; rank 17 of 180)
+IR1,RSF2017,PRT,Portugal,84.23,"84,23",RSF 2017 official CSV (score; rank 18 of 180)
+IR1,RSF2017,CAN,Canada,83.47,"83,47",RSF 2017 official CSV (score; rank 22 of 180)
+IR1,RSF2017,CZE,Czechia,83.09,"83,09",RSF 2017 official CSV (score; rank 23 of 180)
+IR1,RSF2017,LVA,Latvia,81.38,"81,38",RSF 2017 official CSV (score; rank 28 of 180)
+IR1,RSF2017,ESP,Spain,81.31,"81,31",RSF 2017 official CSV (score; rank 29 of 180)
+IR1,RSF2017,CYP,Cyprus,80.21,"80,21",RSF 2017 official CSV (score; rank 30 of 180)
+IR1,RSF2017,LTU,Lithuania,78.63,"78,63",RSF 2017 official CSV (score; rank 36 of 180)
+IR1,RSF2017,SVN,Slovenia,78.3,"78,3",RSF 2017 official CSV (score; rank 37 of 180)
+IR1,RSF2017,FRA,France,77.76,"77,76",RSF 2017 official CSV (score; rank 39 of 180)
+IR1,RSF2017,GBR,United Kingdom,77.74,"77,74",RSF 2017 official CSV (score; rank 40 of 180)
+IR1,RSF2017,USA,United States,76.12,"76,12",RSF 2017 official CSV (score; rank 43 of 180)
+IR1,RSF2017,ROU,Romania,75.54,"75,54",RSF 2017 official CSV (score; rank 46 of 180)
+IR1,RSF2017,MLT,Malta,75.24,"75,24",RSF 2017 official CSV (score; rank 47 of 180)
+IR1,RSF2017,ITA,Italy,73.74,"73,74",RSF 2017 official CSV (score; rank 52 of 180)
+IR1,RSF2017,POL,Poland,73.53,"73,53",RSF 2017 official CSV (score; rank 54 of 180)
+IR1,RSF2017,HUN,Hungary,70.99,"70,99",RSF 2017 official CSV (score; rank 71 of 180)
+IR1,RSF2017,HRV,Croatia,70.41,"70,41",RSF 2017 official CSV (score; rank 74 of 180)
+IR1,RSF2017,ALB,Albania,70.08,"70,08",RSF 2017 official CSV (score; rank 76 of 180)
+IR1,RSF2017,GRC,Greece,69.11,"69,11",RSF 2017 official CSV (score; rank 88 of 180)
+IR1,RSF2017,MNE,Montenegro,66.35,"66,35",RSF 2017 official CSV (score; rank 106 of 180)
+IR1,RSF2017,BGR,Bulgaria,64.99,"64,99",RSF 2017 official CSV (score; rank 109 of 180)
+IR1,RSF2017,MKD,North Macedonia,64.26,"64,26",RSF 2017 official CSV (score; rank 111 of 180)
+IR1,RSF2017,TUR,Türkiye,47.02,"47,02",RSF 2017 official CSV (score; rank 155 of 180)
+IR1,RSF2024,NOR,Norway,91.89,"91,89",RSF 2024 official CSV (score; rank 1 of 180)
+IR1,RSF2024,DNK,Denmark,89.6,"89,6",RSF 2024 official CSV (score; rank 2 of 180)
+IR1,RSF2024,SWE,Sweden,88.32,"88,32",RSF 2024 official CSV (score; rank 3 of 180)
+IR1,RSF2024,NLD,Netherlands,87.73,"87,73",RSF 2024 official CSV (score; rank 4 of 180)
+IR1,RSF2024,FIN,Finland,86.55,"86,55",RSF 2024 official CSV (score; rank 5 of 180)
+IR1,RSF2024,EST,Estonia,86.44,"86,44",RSF 2024 official CSV (score; rank 6 of 180)
+IR1,RSF2024,PRT,Portugal,85.9,"85,9",RSF 2024 official CSV (score; rank 7 of 180)
+IR1,RSF2024,IRL,Ireland,85.59,"85,59",RSF 2024 official CSV (score; rank 8 of 180)
+IR1,RSF2024,DEU,Germany,83.84,"83,84",RSF 2024 official CSV (score; rank 10 of 180)
+IR1,RSF2024,LUX,Luxembourg,83.8,"83,8",RSF 2024 official CSV (score; rank 11 of 180)
+IR1,RSF2024,LVA,Latvia,82.9,"82,9",RSF 2024 official CSV (score; rank 12 of 180)
+IR1,RSF2024,LTU,Lithuania,81.73,"81,73",RSF 2024 official CSV (score; rank 13 of 180)
+IR1,RSF2024,CAN,Canada,81.7,"81,7",RSF 2024 official CSV (score; rank 14 of 180)
+IR1,RSF2024,BEL,Belgium,81.49,"81,49",RSF 2024 official CSV (score; rank 16 of 180)
+IR1,RSF2024,CZE,Czechia,80.14,"80,14",RSF 2024 official CSV (score; rank 17 of 180)
+IR1,RSF2024,ISL,Iceland,80.13,"80,13",RSF 2024 official CSV (score; rank 18 of 180)
+IR1,RSF2024,FRA,France,78.65,"78,65",RSF 2024 official CSV (score; rank 21 of 180)
+IR1,RSF2024,GBR,United Kingdom,77.51,"77,51",RSF 2024 official CSV (score; rank 23 of 180)
+IR1,RSF2024,SVK,Slovakia,76.03,"76,03",RSF 2024 official CSV (score; rank 29 of 180)
+IR1,RSF2024,ESP,Spain,76.01,"76,01",RSF 2024 official CSV (score; rank 30 of 180)
+IR1,RSF2024,AUT,Austria,74.69,"74,69",RSF 2024 official CSV (score; rank 32 of 180)
+IR1,RSF2024,MKD,North Macedonia,73.78,"73,78",RSF 2024 official CSV (score; rank 36 of 180)
+IR1,RSF2024,MNE,Montenegro,73.21,"73,21",RSF 2024 official CSV (score; rank 40 of 180)
+IR1,RSF2024,SVN,Slovenia,72.6,"72,6",RSF 2024 official CSV (score; rank 42 of 180)
+IR1,RSF2024,ITA,Italy,69.8,"69,8",RSF 2024 official CSV (score; rank 46 of 180)
+IR1,RSF2024,POL,Poland,69.17,"69,17",RSF 2024 official CSV (score; rank 47 of 180)
+IR1,RSF2024,HRV,Croatia,68.79,"68,79",RSF 2024 official CSV (score; rank 48 of 180)
+IR1,RSF2024,ROU,Romania,68.45,"68,45",RSF 2024 official CSV (score; rank 49 of 180)
+IR1,RSF2024,USA,United States,66.59,"66,59",RSF 2024 official CSV (score; rank 55 of 180)
+IR1,RSF2024,BGR,Bulgaria,65.32,"65,32",RSF 2024 official CSV (score; rank 59 of 180)
+IR1,RSF2024,CYP,Cyprus,63.14,"63,14",RSF 2024 official CSV (score; rank 65 of 180)
+IR1,RSF2024,HUN,Hungary,62.98,"62,98",RSF 2024 official CSV (score; rank 67 of 180)
+IR1,RSF2024,MLT,Malta,60.96,"60,96",RSF 2024 official CSV (score; rank 73 of 180)
+IR1,RSF2024,GRC,Greece,57.15,"57,15",RSF 2024 official CSV (score; rank 88 of 180)
+IR1,RSF2024,ALB,Albania,54.1,"54,1",RSF 2024 official CSV (score; rank 99 of 180)
+IR1,RSF2024,TUR,Türkiye,31.6,"31,6",RSF 2024 official CSV (score; rank 158 of 180)
+IR1,RSF2026,FIN,Finland,86.22,"86,22",RSF 2026 official CSV (score; rank 6 of 180)
+IR1,RSF2026,EST,Estonia,88.54,"88,54",RSF 2026 official CSV (score; rank 3 of 180)
+IR1,RSF2026,NLD,Netherlands,88.92,"88,92",RSF 2026 official CSV (score; rank 2 of 180)
+IR1,RSF2026,SWE,Sweden,87.61,"87,61",RSF 2026 official CSV (score; rank 5 of 180)
+IR1,RSF2026,LTU,Lithuania,81.34,"81,34",RSF 2026 official CSV (score; rank 15 of 180)
+IR1,RSF2026,DNK,Denmark,88.47,"88,47",RSF 2026 official CSV (score; rank 4 of 180)
+IR1,RSF2026,IRL,Ireland,85.93,"85,93",RSF 2026 official CSV (score; rank 7 of 180)
+IR1,RSF2026,PRT,Portugal,83.71,"83,71",RSF 2026 official CSV (score; rank 10 of 180)
+IR1,RSF2026,CZE,Czechia,83.01,"83,01",RSF 2026 official CSV (score; rank 11 of 180)
+IR1,RSF2026,NOR,Norway,92.72,"92,72",RSF 2026 official CSV (score; rank 1 of 180)
+IR1,RSF2026,LUX,Luxembourg,84.14,"84,14",RSF 2026 official CSV (score; rank 9 of 180)
+IR1,RSF2026,DEU,Germany,82.17,"82,17",RSF 2026 official CSV (score; rank 14 of 180)
+IR1,RSF2026,LVA,Latvia,81.0,81,RSF 2026 official CSV (score; rank 17 of 180)
+IR1,RSF2026,ISL,Iceland,82.77,"82,77",RSF 2026 official CSV (score; rank 12 of 180)
+IR1,RSF2026,BEL,Belgium,81.17,"81,17",RSF 2026 official CSV (score; rank 16 of 180)
+IR1,RSF2026,GBR,United Kingdom,79.45,"79,45",RSF 2026 official CSV (score; rank 18 of 180)
+IR1,RSF2026,CAN,Canada,78.76,"78,76",RSF 2026 official CSV (score; rank 20 of 180)
+IR1,RSF2026,AUT,Austria,79.43,"79,43",RSF 2026 official CSV (score; rank 19 of 180)
+IR1,RSF2026,ESP,Spain,75.42,"75,42",RSF 2026 official CSV (score; rank 29 of 180)
+IR1,RSF2026,FRA,France,76.68,"76,68",RSF 2026 official CSV (score; rank 25 of 180)
+IR1,RSF2026,POL,Poland,75.52,"75,52",RSF 2026 official CSV (score; rank 27 of 180)
+IR1,RSF2026,SVN,Slovenia,72.88,"72,88",RSF 2026 official CSV (score; rank 36 of 180)
+IR1,RSF2026,SVK,Slovakia,72.71,"72,71",RSF 2026 official CSV (score; rank 37 of 180)
+IR1,RSF2026,MKD,North Macedonia,69.49,"69,49",RSF 2026 official CSV (score; rank 45 of 180)
+IR1,RSF2026,ITA,Italy,65.16,"65,16",RSF 2026 official CSV (score; rank 56 of 180)
+IR1,RSF2026,ROU,Romania,67.71,"67,71",RSF 2026 official CSV (score; rank 49 of 180)
+IR1,RSF2026,USA,United States,62.61,"62,61",RSF 2026 official CSV (score; rank 64 of 180)
+IR1,RSF2026,HRV,Croatia,66.31,"66,31",RSF 2026 official CSV (score; rank 53 of 180)
+IR1,RSF2026,MLT,Malta,61.44,"61,44",RSF 2026 official CSV (score; rank 67 of 180)
+IR1,RSF2026,HUN,Hungary,59.85,"59,85",RSF 2026 official CSV (score; rank 74 of 180)
+IR1,RSF2026,BGR,Bulgaria,60.28,"60,28",RSF 2026 official CSV (score; rank 71 of 180)
+IR1,RSF2026,CYP,Cyprus,56.91,"56,91",RSF 2026 official CSV (score; rank 80 of 180)
+IR1,RSF2026,ALB,Albania,56.52,"56,52",RSF 2026 official CSV (score; rank 83 of 180)
+IR1,RSF2026,MNE,Montenegro,71.8,"71,8",RSF 2026 official CSV (score; rank 41 of 180)
+IR1,RSF2026,GRC,Greece,55.05,"55,05",RSF 2026 official CSV (score; rank 86 of 180)
+IR1,RSF2026,TUR,Türkiye,27.94,"27,94",RSF 2026 official CSV (score; rank 163 of 180)
+ML1,MLI2017,FIN,Finland,78,78 (rank 1),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,NLD,Netherlands,72,72 (rank 2),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,DNK,Denmark,72,72 (rank 3),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,EST,Estonia,71,71 (rank 4),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,IRL,Ireland,67,67 (rank 5),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,SWE,Sweden,66,66 (rank 6),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,BEL,Belgium,64,64 (rank 7),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,DEU,Germany,63,63 (rank 8),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,GBR,United Kingdom,62,62 (rank 9),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,SVN,Slovenia,61,61 (rank 10),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,AUT,Austria,61,61 (rank 11),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,LUX,Luxembourg,60,60 (rank 12),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,ISL,Iceland,59,59 (rank 13),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,PRT,Portugal,59,59 (rank 14),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,ESP,Spain,58,58 (rank 15),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,POL,Poland,57,57 (rank 16),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,LVA,Latvia,56,56 (rank 17),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,CZE,Czechia,56,56 (rank 18),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,LTU,Lithuania,55,55 (rank 19),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,FRA,France,55,55 (rank 20),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,SVK,Slovakia,50,50 (rank 21),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,MLT,Malta,49,49 (rank 22),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,ITA,Italy,48,48 (rank 23),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,HRV,Croatia,43,43 (rank 24),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,HUN,Hungary,42,42 (rank 25),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,CYP,Cyprus,41,41 (rank 26),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,ROU,Romania,37,37 (rank 27),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,GRC,Greece,36,36 (rank 28),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,BGR,Bulgaria,32,32 (rank 30),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,MNE,Montenegro,25,25 (rank 31),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,ALB,Albania,24,24 (rank 32),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2017,TUR,Türkiye,15,15 (rank 33),"Lessenski (2017), p. 4 (rank of 33)"
+ML1,MLI2023,FIN,Finland,74,74 (rank 1),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,DNK,Denmark,73,73 (rank 2),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,NOR,Norway,72,72 (rank 3),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,EST,Estonia,71,71 (rank 4),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,SWE,Sweden,71,71 (rank 5),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,IRL,Ireland,70,70 (rank 6),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,NLD,Netherlands,64,64 (rank 8),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,ISL,Iceland,62,62 (rank 9),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,BEL,Belgium,61,61 (rank 10),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,DEU,Germany,61,61 (rank 11),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,PRT,Portugal,60,60 (rank 12),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,GBR,United Kingdom,60,60 (rank 13),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,AUT,Austria,59,59 (rank 14),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,CZE,Czechia,58,58 (rank 15),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,ESP,Spain,58,58 (rank 16),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,FRA,France,57,57 (rank 17),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,LVA,Latvia,55,55 (rank 18),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,SVN,Slovenia,55,55 (rank 19),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,LTU,Lithuania,54,54 (rank 20),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,LUX,Luxembourg,53,53 (rank 21),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,POL,Poland,53,53 (rank 22),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,SVK,Slovakia,48,48 (rank 23),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,ITA,Italy,47,47 (rank 24),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,HRV,Croatia,45,45 (rank 25),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,MLT,Malta,45,45 (rank 26),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,HUN,Hungary,41,41 (rank 27),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,CYP,Cyprus,39,39 (rank 28),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,GRC,Greece,38,38 (rank 29),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,MNE,Montenegro,32,32 (rank 33),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,ROU,Romania,32,32 (rank 34),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,BGR,Bulgaria,31,31 (rank 35),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,TUR,Türkiye,29,29 (rank 36),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,ALB,Albania,23,23 (rank 38),"Lessenski (2023), p. 7 (rank of 41)"
+ML1,MLI2023,MKD,North Macedonia,22,22 (rank 39),"Lessenski (2023), p. 7 (rank of 41)"
+ML2,PISA2022,AUT,Austria,7.7,7.7,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,BEL,Belgium,7.3,7.3,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,CAN,Canada,13.6,13.6,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,CZE,Czechia,8.0,8.0,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,DNK,Denmark,6.3,6.3,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,EST,Estonia,10.6,10.6,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,FIN,Finland,8.7,8.7,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,FRA,France,7.1,7.1,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,DEU,Germany,8.1,8.1,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,GRC,Greece,2.0,2.0,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,HUN,Hungary,5.4,5.4,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,ISL,Iceland,2.7,2.7,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,IRL,Ireland,10.2,10.2,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,ITA,Italy,5.0,5.0,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,LVA,Latvia,4.2,4.2,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,LTU,Lithuania,4.7,4.7,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,NLD,Netherlands,7.0,7.0,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,NOR,Norway,8.7,8.7,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,POL,Poland,8.8,8.8,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,PRT,Portugal,4.7,4.7,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,SVK,Slovakia,3.4,3.4,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,SVN,Slovenia,4.4,4.4,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,ESP,Spain,5.3,5.3,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,SWE,Sweden,10.2,10.2,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,GBR,United Kingdom,10.1,10.1,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,USA,United States,14.2,14.2,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,ALB,Albania,0.1,0.1,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,BGR,Bulgaria,2.1,2.1,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,HRV,Croatia,4.2,4.2,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,CYP,Cyprus,1.4,1.4,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,MLT,Malta,4.5,4.5,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,MNE,Montenegro,0.6,0.6,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,MKD,North Macedonia,0.0,0.0,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,ROU,Romania,2.0,2.0,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2022,TUR,Türkiye,1.8,1.8,"OECD (2023), Table I.B1.3.2, pp. 319-320 (Level 5 + Level 6, rounded)"
+ML2,PISA2025,ALB,Albania,0.0886,0.08860000000000001,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,AUT,Austria,4.8433,4.8433,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,BEL,Belgium,5.5629,5.56287,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,BGR,Bulgaria,1.3485,1.34847,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,CAN,Canada,9.4137,9.413730000000001,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,HRV,Croatia,2.6664,2.66644,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,CYP,Cyprus,1.3026,1.3026,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,CZE,Czechia,5.0724,5.072380000000001,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,DNK,Denmark,3.789,3.78899,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,EST,Estonia,8.651,8.651010000000001,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,FIN,Finland,6.1363,6.136290000000001,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,FRA,France,4.5204,4.52043,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,DEU,Germany,7.272,7.2719700000000005,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,GRC,Greece,1.2054,1.20537,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,HUN,Hungary,3.0045,3.0044500000000003,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,ISL,Iceland,2.188,2.18804,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,IRL,Ireland,8.4656,8.46559,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,ITA,Italy,4.4269,4.426920000000001,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,LVA,Latvia,1.9564,1.9563800000000002,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,LTU,Lithuania,3.7844,3.7844200000000003,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,LUX,Luxembourg,4.3986,4.398610000000001,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,MLT,Malta,2.2423,2.2423200000000003,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,MNE,Montenegro,0.6093,0.60928,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,NLD,Netherlands,4.1529,4.15287,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,MKD,North Macedonia,0.0404,0.040350000000000004,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,NOR,Norway,5.033,5.033,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,POL,Poland,7.2546,7.2546100000000004,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,PRT,Portugal,3.3884,3.38837,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,ROU,Romania,1.1708,1.17082,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,SVK,Slovakia,3.1293,3.12928,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,SVN,Slovenia,3.3375,3.33751,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,ESP,Spain,2.3161,2.3160700000000003,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,SWE,Sweden,8.4658,8.465770000000001,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,TUR,Türkiye,4.1681,4.16805,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,GBR,United Kingdom,9.0776,9.07759,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+ML2,PISA2025,USA,United States,13.3321,13.332130000000001,"OECD (2026), Table I.B1.2a.11, StatLink https://stat.link/mrq53f (Level 5 + Level 6)"
+</script>
+<script>
+"use strict";
+/* ======================================================================
+   1. Computation of the score (Section 4.3). No DOM access, testable alone.
+   ====================================================================== */
+const CWSI = (() => {
+  const wE = { L: 0.27, M: 0.62, H: 0.85 };
+  const wI = { N: 0, L: 0.22, M: 0.40, H: 0.56 };
+  const Emax = 8.22 * 0.85 * 0.77 * 0.85 * 0.85;
+  const cE = Emax / Math.pow(0.85, 3);
+  const cI = 6.42, CAP = 0.915;
+  const AMP = { L: 0.5, M: 1.0, H: 1.5, X: 1.0 };
+  const ATT = { L: 1.5, M: 1.0, H: 0.5, X: 1.0 };
+  const EXEC = ['Vo', 'Ve', 'Co'], IMP = ['PI', 'BI', 'ITI'], ALL = ['Vo', 'Ve', 'Co', 'PI', 'BI', 'ITI'];
+  function roundup(x) { const i = Math.round(x * 100000); return i % 10000 === 0 ? i / 100000 : (Math.floor(i / 10000) + 1) / 10; }
+  function band(s) { return s === 0 ? 'None' : s <= 3.9 ? 'Low' : s <= 6.9 ? 'Medium' : s <= 8.9 ? 'High' : 'Critical'; }
+  function exact(v, env) {
+    const es = cE * wE[v.Vo] * wE[v.Ve] * wE[v.Co];
+    let p = wI[v.PI], b = wI[v.BI], t = wI[v.ITI], iss;
+    if (env) { p *= ATT[env.ML]; b *= AMP[env.SP]; t *= ATT[env.IR]; iss = Math.min(1 - (1 - p) * (1 - b) * (1 - t), CAP); }
+    else iss = 1 - (1 - p) * (1 - b) * (1 - t);
+    const cis = cI * iss;
+    return { es, cis, score: roundup(Math.min(es + cis, 10)) };
+  }
+  function assess(v, env) {
+    const xs = ALL.filter(k => v[k] === 'X');
+    const low = Object.assign({}, v); xs.forEach(k => { low[k] = EXEC.includes(k) ? 'L' : 'N'; });
+    const prov = exact(low, env);
+    let lo = Infinity, hi = -Infinity;
+    const choices = xs.map(k => EXEC.includes(k) ? ['L', 'M', 'H'] : ['N', 'L', 'M', 'H']);
+    const rec = (i, cur) => {
+      if (i === xs.length) { const s = exact(cur, env).score; lo = Math.min(lo, s); hi = Math.max(hi, s); return; }
+      for (const c of choices[i]) rec(i + 1, Object.assign({}, cur, { [xs[i]]: c }));
+    };
+    rec(0, Object.assign({}, v));
+    return { es: prov.es, cis: prov.cis, score: prov.score, band: band(prov.score), provisional: xs.length > 0, undefinedMetrics: xs, interval: [lo, hi] };
+  }
+  return { assess, exact, band, roundup, EXEC, IMP, ALL };
+})();
+
+/* ======================================================================
+   2. Anchors of the Environmental Modifiers (Sections 4.2.5 and 4.3.4; Appendix D)
+   ====================================================================== */
+const ANCH = (() => {
+  const DEFS = {
+    SP1: { mod: 'SP', name: 'Polarisation of society', src: 'V-Dem v2smpolsoc (sign inverted)' },
+    SP2: { mod: 'SP', name: 'Political polarisation', src: 'V-Dem v2cacamps' },
+    ML1: { mod: 'ML', name: 'Media Literacy Index', src: 'Lessenski' },
+    ML2: { mod: 'ML', name: 'PISA, reading Level 5 or above', src: 'OECD' },
+    IR1: { mod: 'IR', name: 'World Press Freedom Index', src: 'Reporters Without Borders' },
+    IR2: { mod: 'IR', name: 'Freedom of expression and alternative sources', src: 'V-Dem v2x_freexp_altinf' },
+  };
+  const REF = ['ALB', 'AUT', 'BEL', 'BGR', 'CAN', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'DEU', 'GRC', 'HUN', 'ISL', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX', 'MLT', 'MNE', 'NLD',
+    'MKD', 'NOR', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE', 'TUR', 'GBR', 'USA'];
+  const data = {};      // `${anchor}|${edition}` -> { anchor, edition, dataYear, values: {iso: number}, source, imported }
+  const names = {};     // iso -> country name
+  // Data year of an edition: the year its data describe. RSF and MLI editions describe the year before publication (Appendix D).
+  function inferDataYear(anchor, edition) {
+    const m = String(edition).match(/(\d{4})/); if (!m) return null;
+    const y = +m[1]; return (anchor === 'ML1' || anchor === 'IR1') ? y - 1 : y;
+  }
+  function parseCSV(text) {
+    const head1 = text.split(/\r?\n/, 1)[0], sep = head1.includes(';') && !head1.includes(',') ? ';' : ',';
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === sep) { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(c => c.trim() !== '')) rows.push(row); row = []; }
+      else cur += ch;
+    }
+    row.push(cur); if (row.some(c => c.trim() !== '')) rows.push(row);
+    if (!rows.length) return [];
+    const head = rows[0].map(h => h.trim().toLowerCase());
+    return rows.slice(1).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? '').trim()])));
+  }
+  // Checks rows from a file; returns { editions: {key: {...}}, errors, ignored }
+  function prepare(rows) {
+    const out = {}, errors = [], ignored = new Set();
+    rows.forEach((r, i) => {
+      const a = (r.anchor || '').toUpperCase(), e = r.edition, iso = (r.iso || '').toUpperCase(), raw = (r.value || '').trim(), v = /^-?\d+(\.\d+)?$/.test(raw) ? +raw : NaN;
+      if (!DEFS[a]) { errors.push(`row ${i + 2}: unknown anchor "${r.anchor}"`); return; }
+      if (!e) { errors.push(`row ${i + 2}: edition missing`); return; }
+      if (!REF.includes(iso)) { ignored.add(iso || '(empty)'); return; }
+      if (raw === '') return;   // not covered by this edition
+      if (Number.isNaN(v)) { errors.push(`row ${i + 2}: value "${raw}" is not a number (use a decimal point)`); return; }
+      const k = `${a}|${e}`;
+      if (!out[k]) out[k] = { anchor: a, edition: e, dataYear: r.data_year ? +r.data_year : inferDataYear(a, e), values: {}, source: r.source || '', countries: {} };
+      out[k].values[iso] = v; if (r.country) out[k].countries[iso] = r.country;
+      if (!out[k].source && r.source) out[k].source = r.source;
+    });
+    return { editions: out, errors, ignored: [...ignored] };
+  }
+  function load(prep, imported) {
+    for (const [k, ed] of Object.entries(prep.editions)) {
+      Object.assign(names, ed.countries);
+      data[k] = { anchor: ed.anchor, edition: ed.edition, dataYear: ed.dataYear, values: ed.values, source: ed.source, imported: !!imported };
+    }
+  }
+  function editions(anchor) {
+    return Object.values(data).filter(d => !anchor || d.anchor === anchor).sort((a, b) => (a.anchor > b.anchor ? 1 : a.anchor < b.anchor ? -1 : a.dataYear - b.dataYear));
+  }
+  // Tercile rule of Appendix D: positions up to n/3 -> T1, up to 2n/3 -> T2, rest T3; tied values straddling a cut take the lower tercile.
+  function terciles(values) {
+    const items = Object.entries(values).sort((a, b) => a[1] - b[1]);
+    const n = items.length, t = {};
+    items.forEach(([iso], i) => { const pos = i + 1; t[iso] = pos <= n / 3 ? 1 : pos <= 2 * n / 3 ? 2 : 3; });
+    const byVal = new Map();
+    items.forEach(([iso, v]) => { if (!byVal.has(v)) byVal.set(v, []); byVal.get(v).push(iso); });
+    for (const group of byVal.values()) if (group.length > 1) { const low = Math.min(...group.map(i => t[i])); group.forEach(i => { t[i] = low; }); }
+    const c1 = Math.max(...items.filter(([i]) => t[i] === 1).map(([, v]) => v));
+    const c2 = Math.max(...items.filter(([i]) => t[i] <= 2).map(([, v]) => v));
+    return { t, cuts: [c1, c2], n };
+  }
+  // The edition that describes an environment: the most recent one whose data refer to it (data year not after the environment year).
+  function editionFor(anchor, iso, year) {
+    const c = editions(anchor).filter(d => d.dataYear != null && d.dataYear <= year && d.values[iso] != null);
+    return c.length ? c[c.length - 1] : null;
+  }
+  function derive(ass, obs) {
+    const levels = {}, why = {};
+    for (const mod of ['SP', 'ML', 'IR']) {
+      const detail = [];
+      for (const a of Object.keys(DEFS).filter(k => DEFS[k].mod === mod)) {
+        const ea = editionFor(a, ass.iso, ass.year), eo = editionFor(a, obs.iso, obs.year);
+        if (!ea || !eo) { detail.push({ anchor: a, level: null, note: `no eligible edition for ${!eo ? names[obs.iso] + ' ' + obs.year : names[ass.iso] + ' ' + ass.year}`, ea, eo }); continue; }
+        const ta = terciles(ea.values).t[ass.iso], to = terciles(eo.values).t[obs.iso];
+        detail.push({ anchor: a, level: ta > to ? 'H' : ta === to ? 'M' : 'L', ta, to, ea, eo, note: `T${to} to T${ta}` });
+      }
+      const lv = detail.map(d => d.level);
+      if (lv.includes(null)) { levels[mod] = 'X'; why[mod] = { reason: lv.filter(x => x).length ? 'one eligible anchor' : 'no eligible anchor', detail }; }
+      else if (lv[0] === lv[1]) { levels[mod] = lv[0]; why[mod] = { reason: 'anchors agree', detail }; }
+      else { levels[mod] = 'X'; why[mod] = { reason: 'anchors disagree', detail }; }
+    }
+    return { levels, why };
+  }
+  function toCSV() {
+    const lines = ['anchor,edition,iso,country,value,data_year,source'];
+    for (const d of editions()) for (const iso of REF) if (d.values[iso] != null)
+      lines.push([d.anchor, d.edition, iso, `"${(names[iso] || '').replace(/"/g, '""')}"`, d.values[iso], d.dataYear ?? '', `"${(d.source || '').replace(/"/g, '""')}"`].join(','));
+    return lines.join('\n') + '\n';
+  }
+  return { DEFS, REF, names, data, parseCSV, prepare, load, editions, terciles, editionFor, derive, inferDataYear, toCSV };
+})();
+ANCH.load(ANCH.prepare(ANCH.parseCSV(document.getElementById('anchor-data').textContent.trim())), false);
+
+/* ======================================================================
+   3. Shared definitions
+   ====================================================================== */
+const META = {
+  Vo: { name: 'Volume', hint: 'coordinated assets and items', levels: ['L', 'M', 'H', 'X'] },
+  Ve: { name: 'Velocity', hint: 'spread beyond the insertion points', levels: ['L', 'M', 'H', 'X'] },
+  Co: { name: 'Coordination', hint: 'degree of orchestration', levels: ['L', 'M', 'H', 'X'] },
+  PI: { name: 'Perception Impact', hint: 'change in what the audience holds true', levels: ['N', 'L', 'M', 'H', 'X'] },
+  BI: { name: 'Behavioural Impact', hint: 'change in what the audience does', levels: ['N', 'L', 'M', 'H', 'X'] },
+  ITI: { name: 'Institutional Trust Impact', hint: 'damage to institutions and trust', levels: ['N', 'L', 'M', 'H', 'X'] },
+  SP: { name: 'Social Polarisation', hint: 'amplifying; paired with BI', levels: ['L', 'M', 'H', 'X'] },
+  ML: { name: 'Media Literacy', hint: 'attenuating; paired with PI', levels: ['L', 'M', 'H', 'X'] },
+  IR: { name: 'Institutional Resilience', hint: 'attenuating; paired with ITI', levels: ['L', 'M', 'H', 'X'] },
+};
+const WORD = { N: 'None', L: 'Low', M: 'Medium', H: 'High', X: 'Not Defined' };
+const RESPONSE = {
+  None: 'No activity recorded.',
+  Low: 'RESIST Low: the debate is followed routinely; intervention unnecessary.',
+  Medium: 'RESIST Medium: requires a response; senior and policy advisers informed, issue investigated, press lines prepared.',
+  High: 'RESIST High: immediate attention and escalation; cross-government response prepared.',
+  Critical: 'Response led at national or Allied level, analogous to NCSC categories 1 and 2.',
+};
+const PRESETS = {
+  rou: { campaign: 'Romania 2024', epoch: '2026-10-01', v: { Vo: 'H', Ve: 'H', Co: 'H', PI: 'X', BI: 'M', ITI: 'H' }, envMode: 'off' },
+  rouEarly: { campaign: 'Romania 2024 (early epoch)', epoch: '2024-11-22', v: { Vo: 'X', Ve: 'H', Co: 'M', PI: 'X', BI: 'X', ITI: 'X' }, envMode: 'off' },
+  mac: { campaign: 'Macron Leaks 2017', epoch: '2026-10-01', v: { Vo: 'H', Ve: 'M', Co: 'H', PI: 'L', BI: 'N', ITI: 'N' }, envMode: 'off' },
+  si: { campaign: 'Secondary Infektion', epoch: '2026-10-01', v: { Vo: 'M', Ve: 'L', Co: 'M', PI: 'L', BI: 'N', ITI: 'N' }, envMode: 'off' },
+  rouPrt: { campaign: 'Romania 2024', epoch: '2026-10-01', v: { Vo: 'H', Ve: 'H', Co: 'H', PI: 'X', BI: 'M', ITI: 'H' }, envMode: 'anchor', obs: { iso: 'ROU', year: 2023 }, ass: { iso: 'PRT', year: 2025 } },
+  macPrt: { campaign: 'Macron Leaks 2017', epoch: '2026-10-01', v: { Vo: 'H', Ve: 'M', Co: 'H', PI: 'L', BI: 'N', ITI: 'N' }, envMode: 'anchor', obs: { iso: 'FRA', year: 2016 }, ass: { iso: 'PRT', year: 2025 } },
+};
+// Evidence of the demonstration cases: Appendix E of the dissertation, version 10.6 (15/12/2026)
+const PRESET_EVIDENCE = {"rou":{"description":"Promotion of Călin Georgescu on TikTok and Telegram before the first round of 24 November 2024, including the influencer campaign under the hashtag #EchilibrușiVerticalitate (Section 5.3).","scope":"TikTok reported several networks in the same period. A network of 4,453 accounts operated from Turkey mainly promoted the AUR party and only secondarily this candidate, and a network of 21 accounts operated from Romania promoted another candidate and party; both are distinct campaigns under Section 4.2.1 and are excluded (TikTok, 2024). The #EchilibrușiVerticalitate campaign was reportedly commissioned by another party through a marketing agency, which announced a criminal complaint over the hijacking or cloning of its campaign; according to the article, the campaign turned in favour of this candidate by a mechanism that has not been clarified (Cârlugea, 2024); the note of the Romanian Intelligence Service lists the hashtag among those associated with the candidate (Serviciul Român de Informații, 2024, p. 3). Because its content promoted the same candidate, it is included in the campaign scored, and the dispute over its financing is recorded as an attribution caveat.","attribution":"Not scored (Section 4.2.1). The note of the Romanian Intelligence Service attributes the TikTok network to no state; it mentions separately a network of accounts affiliated with the Russian outlet Sputnik reported by TikTok (Serviciul Român de Informații, 2024, p. 3). The DFRLab found no ties to Russian-affiliated groups at the time of its analysis (Olari, 2024), while an analysis of the declassified notes observed that, \"although the report did not explicitly name the state, it indirectly pointed to Russia\" (Całus, 2024, p. 2).","ev":{"Vo":{"evidence":"The network of accounts associated with the campaign \"a fost formată inițial din 25.000 de conturi la nivelul platformei TikTok, care au devenit foarte active cu două săptămâni înainte datei scrutinului electoral\" [initially consisted of 25,000 accounts on the TikTok platform, which became very active two weeks before the election date]. The candidate's main hashtag appeared in 51,700 videos with 783.7 million views. Both figures exceed the High threshold of Table 8 (more than 1,000 assets or more than 10,000 items).","source":"Serviciul Român de Informații (2024, p. 2); Olari (2024)","alt":""},"Ve":{"evidence":"The candidate's TikTok presence grew by 223% in followers and 222% in video views in the week of 10 to 16 November 2024. The main hashtag reached 783.7 million views against a national population of about 19 million, so views within the epoch exceeded the size of the target population, the second criterion for High in Table 8.","source":"Botan (2024); Olari (2024)","alt":""},"Co":{"evidence":"Of the accounts that initially formed the network, 797 had been created as early as 2016 and had very low activity \"(1%) până la 11.11.2024, moment la care a fost activată la capacitate maximă întreaga rețea\" [until 11.11.2024, when the entire network was fully activated]. Influencers were financed through the FameUp platform, and an agency offered \"suma de 1.000 de euro pentru distribuirea unui videoclip\" [the sum of 1,000 euros for the distribution of a video clip]. \"În mod intenționat, o parte dintre aceștia nu au marcat publicitatea ca fiind plătită\" [some of them intentionally did not mark the advertising as paid]. Purely electoral posts \"au fost catalogate de TikTok ca postări de divertisment\" [were categorised by TikTok as entertainment posts]. A Telegram channel gave volunteers step-by-step instructions to download, retitle, and share the campaign's videos. The orchestration spans several channels and tactics (inauthentic accounts, paid influencers, Telegram coordination) and is synchronised with the electoral calendar.","source":"Serviciul Român de Informații (2024, pp. 2, 3, 4, 6); Olari (2024)","alt":""},"PI":{"evidence":"The sources document exposure to the campaign's content and its electoral consequences, but none measures a change in what voters held to be true (for example, a survey of beliefs before and after the campaign). No level is supported, and the metric is set to Not Defined (Section 4.2.2).","source":"All sources of Table E-1","alt":""},"BI":{"evidence":"The candidate polled at an average of \"just 5%\", and at 6.2% and 10.6% in polls of 15 to 20 and of 20 to 21 November, and won the first round with 22.94% of the votes (2,120,401 votes, final results). This is a measured change in voting behaviour at scale. High would require behaviour that decisively altered a national outcome in documented association with the campaign; how far the candidate's advantage on the platform reflected manipulation rather than user behaviour, and whether stronger platform measures would have changed the result, remain open questions. The less severe level is assigned and High is annotated (Section 4.2.2).","source":"Całus (2024, p. 1); Serviciul Român de Informații (2024, p. 1); Autoritatea Electorală Permanentă (2024); Albert (2024)","alt":"High"},"ITI":{"evidence":"The Constitutional Court \"anulează întregul proces electoral cu privire la alegerea Președintelui României\" [annuls the entire electoral process concerning the election of the President of Romania] and ordered that the process be restarted in full, on grounds that included the manipulation of voters' votes and preferential treatment on social media platforms. This is the annulment of an institutional process in the sense of Table 9.","source":"Curtea Constituțională a României (2024, paras. 11 and 14; dispositive, points 1 and 2)","alt":""}}},"rouEarly":{"description":"Promotion of Călin Georgescu on TikTok and Telegram before the first round of 24 November 2024, including the influencer campaign under the hashtag #EchilibrușiVerticalitate (Section 5.3). Early epoch: only evidence publicly observable on 22 November 2024, two days before the vote, is admitted. Some of it was documented in reports published later; it is admitted because the facts reported were observable on the platforms at the epoch (public counters of views and followers, public posts of the Telegram channel), not because the reports existed.","ev":{"Vo":{"evidence":"The number of accounts became public only with the declassification of 4 December 2024.","source":"Serviciul Român de Informații (2024)","alt":""},"Ve":{"evidence":"The growth of followers and views in the week of 10 to 16 November 2024, and the views of the main hashtag, were visible on the platform's public counters. Before the epoch, national media had reported the campaign's content, which meets the first criterion for High: G4Media on 14 November 2024, with captures of the comments tagging the candidate, and Antena 3 CNN on 21 November 2024, on the order to remove his online clips.","source":"Botan (2024); Olari (2024); Pavel and Serban (2024); Chirilă (2024)","alt":""},"Co":{"evidence":"The posting instructions of the campaign's Telegram channel, which invited supporters to subscribe and to share the campaign's videos, were public: coordinated behaviour within one channel. The activation of the network on a single date, the payments to influencers, and the categorisation of posts as entertainment became known only after the vote.","source":"Olari (2024); Serviciul Român de Informații (2024)","alt":""},"PI":{"evidence":"No consequence was observable before the vote; the first-round result was published on 25 November and the annulment decided on 6 December 2024.","source":"Autoritatea Electorală Permanentă (2024); Curtea Constituțională a României (2024)","alt":""},"BI":{"evidence":"No consequence was observable before the vote; the first-round result was published on 25 November and the annulment decided on 6 December 2024.","source":"Autoritatea Electorală Permanentă (2024); Curtea Constituțională a României (2024)","alt":""},"ITI":{"evidence":"No consequence was observable before the vote; the first-round result was published on 25 November and the annulment decided on 6 December 2024.","source":"Autoritatea Electorală Permanentă (2024); Curtea Constituțională a României (2024)","alt":""}}},"mac":{"attribution":"Not scored. The United States charged officers of the Russian military intelligence service in connection with the hack-and-leak operations of April and May 2017 (U.S. Department of Justice, 2020), and France attributed to the same service, in 2025, the use of the intrusion set APT28 in attempts to destabilise the French elections of 2017 (Ministère de l'Europe et des Affaires étrangères, 2025).","ev":{"Vo":{"evidence":"The leak comprised \"15 gigabytes (GB) of stolen data, including 21,075 emails\", among which \"were real emails and forgeries\", and the hashtag accumulated \"almost half a million tweets in twenty-four hours\". Both exceed the High threshold of Table 8.","source":"Jeangène Vilmer (2019, pp. v, 3, 34)","alt":""},"Ve":{"evidence":"The content spread across 4chan, Twitter, and WikiLeaks; WikiLeaks relayed it at 9:31 p.m. on the day of release. Of the tweets analysed, 177,695 were in English and 135,397 in French, and the users involved were mostly foreigners. An analysis of the first hours found that French-language posts appeared to predominate, and the hashtag reached 47,000 tweets in three and a half hours. The electoral commission asked the media not to report the content, and \"the majority of traditional media sources complied\". Content spread beyond the operation's own assets and across platforms without reaching the mainstream media of the target country: Medium. High is annotated because of the volume of French-language posts in the first hours.","source":"Jeangène Vilmer (2019, pp. 12–13); Ferrara (2017); Nimmo (2017); Conley and Jeangène Vilmer (2018, p. 5)","alt":"High"},"Co":{"evidence":"\"Macron's team confirmed that they had been targeted since December 2016\"; the user who had posted forged documents two days earlier \"announced on Friday morning that more were coming\", and the release was timed hours before the forty-four-hour media blackout that preceded the close of the polls; automated accounts created in November 2016, inactive for months, were reactivated for the operation. Orchestration across several tactics (phishing, leak with forgeries, automated amplification) synchronised with a target event.","source":"Jeangène Vilmer (2019, pp. 10, 11, 12); Ferrara (2017)","alt":""},"PI":{"evidence":"The leak was relayed by Florian Philippot, vice-president of the National Front, at 11:40 p.m. on the evening of its release; none of the sources consulted documents adoption of the campaign's narratives beyond that segment.","source":"Jeangène Vilmer (2019, p. 13)","alt":""},"BI":{"evidence":"The targeted candidate obtained 20,743,128 of 31,381,603 votes cast, 66.1%, above final polls of 61.5% to 62%; the most detailed study of the operation concludes that it \"could not sway French voters and change the result\".","source":"Service d'information du Gouvernement (2017); Public Sénat (2017); Jeangène Vilmer (2019, p. 3)","alt":""},"ITI":{"evidence":"The final result was established by the Constitutional Council, which presented it on 10 May 2017. The electoral commission referred the leak to the public prosecutor, who opened an investigation; this is an institutional response that left the electoral process intact, which Section 4.2.4 does not count as impact.","source":"Service d'information du Gouvernement (2017); Jeangène Vilmer (2019, p. 36)","alt":""}}},"si":{"description":"The operation is scored as a whole, as its investigators defined it: an operation that ran from January 2014 to early 2020 (Nimmo et al., 2020).","breakouts":"The leak of genuine documents on trade talks between the United Kingdom and the United States, made public by the leader of the British opposition shortly before the general election of 2019 (Nimmo et al., 2020). Recorded as an isolated item; its consequences are scored under Perception Impact.","ev":{"Vo":{"evidence":"At least 2,500 items of content, in seven languages, on more than 300 platforms over six years: more than 1,000 items but fewer than 10,000.","source":"Nimmo et al. (2020)","alt":""},"Ve":{"evidence":"Almost none of the operation's posts achieved measurable engagement; content did not spread beyond the platforms where it was inserted. Its only breakout, the leak of genuine documents on trade talks between the United Kingdom and the United States, is recorded as an isolated item and does not raise the level of the campaign (Section 4.2.3). Under the rule of the Breakout Scale, this item would place the operation at High, and the score would be 3.5, within Low.","source":"Nimmo et al. (2020)","alt":""},"Co":{"evidence":"Coordinated inauthentic behaviour sustained over years through single-use accounts and forged documents; the operation tracked real-world events, including the French presidential election of 2017, but no synchronisation of the operation as a whole with a target event is documented.","source":"Nimmo et al. (2020)","alt":""},"PI":{"evidence":"The trade documents were made public by the leader of the British opposition shortly before the general election of 2019, which placed them in public debate; no adoption of the operation's narratives by a substantial segment is documented.","source":"Nimmo et al. (2020)","alt":""},"BI":{"evidence":"The investigators, who assessed the operation's impact across its six years, conclude that it achieved the lowest impact for its effort of all the operations Graphika had studied, and that none of its fake stories and forged documents gained significant traction online. Its only substantial effect, the entry of the trade documents into public debate, is scored under Perception Impact. No offline action associated with the operation is reported.","source":"Nimmo et al. (2020, \"The Effort and the Impact\" section)","alt":""},"ITI":{"evidence":"The investigators' conclusion that, of all the operations Graphika had studied, this one achieved the lowest impact relative to its effort covers this metric. No source reports a decline in trust or a disruption of an institutional process associated with the operation.","source":"Nimmo et al. (2020)","alt":""}}},"rouPrt":{"description":"Promotion of Călin Georgescu on TikTok and Telegram before the first round of 24 November 2024, including the influencer campaign under the hashtag #EchilibrușiVerticalitate (Section 5.3).","scope":"TikTok reported several networks in the same period. A network of 4,453 accounts operated from Turkey mainly promoted the AUR party and only secondarily this candidate, and a network of 21 accounts operated from Romania promoted another candidate and party; both are distinct campaigns under Section 4.2.1 and are excluded (TikTok, 2024). The #EchilibrușiVerticalitate campaign was reportedly commissioned by another party through a marketing agency, which announced a criminal complaint over the hijacking or cloning of its campaign; according to the article, the campaign turned in favour of this candidate by a mechanism that has not been clarified (Cârlugea, 2024); the note of the Romanian Intelligence Service lists the hashtag among those associated with the candidate (Serviciul Român de Informații, 2024, p. 3). Because its content promoted the same candidate, it is included in the campaign scored, and the dispute over its financing is recorded as an attribution caveat.","attribution":"Not scored (Section 4.2.1). The note of the Romanian Intelligence Service attributes the TikTok network to no state; it mentions separately a network of accounts affiliated with the Russian outlet Sputnik reported by TikTok (Serviciul Român de Informații, 2024, p. 3). The DFRLab found no ties to Russian-affiliated groups at the time of its analysis (Olari, 2024), while an analysis of the declassified notes observed that, \"although the report did not explicitly name the state, it indirectly pointed to Russia\" (Całus, 2024, p. 2).","ev":{"Vo":{"evidence":"The network of accounts associated with the campaign \"a fost formată inițial din 25.000 de conturi la nivelul platformei TikTok, care au devenit foarte active cu două săptămâni înainte datei scrutinului electoral\" [initially consisted of 25,000 accounts on the TikTok platform, which became very active two weeks before the election date]. The candidate's main hashtag appeared in 51,700 videos with 783.7 million views. Both figures exceed the High threshold of Table 8 (more than 1,000 assets or more than 10,000 items).","source":"Serviciul Român de Informații (2024, p. 2); Olari (2024)","alt":""},"Ve":{"evidence":"The candidate's TikTok presence grew by 223% in followers and 222% in video views in the week of 10 to 16 November 2024. The main hashtag reached 783.7 million views against a national population of about 19 million, so views within the epoch exceeded the size of the target population, the second criterion for High in Table 8.","source":"Botan (2024); Olari (2024)","alt":""},"Co":{"evidence":"Of the accounts that initially formed the network, 797 had been created as early as 2016 and had very low activity \"(1%) până la 11.11.2024, moment la care a fost activată la capacitate maximă întreaga rețea\" [until 11.11.2024, when the entire network was fully activated]. Influencers were financed through the FameUp platform, and an agency offered \"suma de 1.000 de euro pentru distribuirea unui videoclip\" [the sum of 1,000 euros for the distribution of a video clip]. \"În mod intenționat, o parte dintre aceștia nu au marcat publicitatea ca fiind plătită\" [some of them intentionally did not mark the advertising as paid]. Purely electoral posts \"au fost catalogate de TikTok ca postări de divertisment\" [were categorised by TikTok as entertainment posts]. A Telegram channel gave volunteers step-by-step instructions to download, retitle, and share the campaign's videos. The orchestration spans several channels and tactics (inauthentic accounts, paid influencers, Telegram coordination) and is synchronised with the electoral calendar.","source":"Serviciul Român de Informații (2024, pp. 2, 3, 4, 6); Olari (2024)","alt":""},"PI":{"evidence":"The sources document exposure to the campaign's content and its electoral consequences, but none measures a change in what voters held to be true (for example, a survey of beliefs before and after the campaign). No level is supported, and the metric is set to Not Defined (Section 4.2.2).","source":"All sources of Table E-1","alt":""},"BI":{"evidence":"The candidate polled at an average of \"just 5%\", and at 6.2% and 10.6% in polls of 15 to 20 and of 20 to 21 November, and won the first round with 22.94% of the votes (2,120,401 votes, final results). This is a measured change in voting behaviour at scale. High would require behaviour that decisively altered a national outcome in documented association with the campaign; how far the candidate's advantage on the platform reflected manipulation rather than user behaviour, and whether stronger platform measures would have changed the result, remain open questions. The less severe level is assigned and High is annotated (Section 4.2.2).","source":"Całus (2024, p. 1); Serviciul Român de Informații (2024, p. 1); Autoritatea Electorală Permanentă (2024); Albert (2024)","alt":"High"},"ITI":{"evidence":"The Constitutional Court \"anulează întregul proces electoral cu privire la alegerea Președintelui României\" [annuls the entire electoral process concerning the election of the President of Romania] and ordered that the process be restarted in full, on grounds that included the manipulation of voters' votes and preferential treatment on social media platforms. This is the annulment of an institutional process in the sense of Table 9.","source":"Curtea Constituțională a României (2024, paras. 11 and 14; dispositive, points 1 and 2)","alt":""}}},"macPrt":{"attribution":"Not scored. The United States charged officers of the Russian military intelligence service in connection with the hack-and-leak operations of April and May 2017 (U.S. Department of Justice, 2020), and France attributed to the same service, in 2025, the use of the intrusion set APT28 in attempts to destabilise the French elections of 2017 (Ministère de l'Europe et des Affaires étrangères, 2025).","ev":{"Vo":{"evidence":"The leak comprised \"15 gigabytes (GB) of stolen data, including 21,075 emails\", among which \"were real emails and forgeries\", and the hashtag accumulated \"almost half a million tweets in twenty-four hours\". Both exceed the High threshold of Table 8.","source":"Jeangène Vilmer (2019, pp. v, 3, 34)","alt":""},"Ve":{"evidence":"The content spread across 4chan, Twitter, and WikiLeaks; WikiLeaks relayed it at 9:31 p.m. on the day of release. Of the tweets analysed, 177,695 were in English and 135,397 in French, and the users involved were mostly foreigners. An analysis of the first hours found that French-language posts appeared to predominate, and the hashtag reached 47,000 tweets in three and a half hours. The electoral commission asked the media not to report the content, and \"the majority of traditional media sources complied\". Content spread beyond the operation's own assets and across platforms without reaching the mainstream media of the target country: Medium. High is annotated because of the volume of French-language posts in the first hours.","source":"Jeangène Vilmer (2019, pp. 12–13); Ferrara (2017); Nimmo (2017); Conley and Jeangène Vilmer (2018, p. 5)","alt":"High"},"Co":{"evidence":"\"Macron's team confirmed that they had been targeted since December 2016\"; the user who had posted forged documents two days earlier \"announced on Friday morning that more were coming\", and the release was timed hours before the forty-four-hour media blackout that preceded the close of the polls; automated accounts created in November 2016, inactive for months, were reactivated for the operation. Orchestration across several tactics (phishing, leak with forgeries, automated amplification) synchronised with a target event.","source":"Jeangène Vilmer (2019, pp. 10, 11, 12); Ferrara (2017)","alt":""},"PI":{"evidence":"The leak was relayed by Florian Philippot, vice-president of the National Front, at 11:40 p.m. on the evening of its release; none of the sources consulted documents adoption of the campaign's narratives beyond that segment.","source":"Jeangène Vilmer (2019, p. 13)","alt":""},"BI":{"evidence":"The targeted candidate obtained 20,743,128 of 31,381,603 votes cast, 66.1%, above final polls of 61.5% to 62%; the most detailed study of the operation concludes that it \"could not sway French voters and change the result\".","source":"Service d'information du Gouvernement (2017); Public Sénat (2017); Jeangène Vilmer (2019, p. 3)","alt":""},"ITI":{"evidence":"The final result was established by the Constitutional Council, which presented it on 10 May 2017. The electoral commission referred the leak to the public prosecutor, who opened an investigation; this is an institutional response that left the electoral process intact, which Section 4.2.4 does not count as impact.","source":"Service d'information du Gouvernement (2017); Jeangène Vilmer (2019, p. 36)","alt":""}}}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt1 = x => x.toFixed(1), fmt2 = x => x.toFixed(2);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function blankState() {
+  return { campaign: '', description: '', audience: '', scope: '', epoch: '', analyst: '', scoredOn: today(), attribution: '', breakouts: '',
+    v: { Vo: null, Ve: null, Co: null, PI: null, BI: null, ITI: null },
+    ev: Object.fromEntries(CWSI.ALL.map(k => [k, { evidence: '', source: '', alt: '' }])),
+    ai: null, envMode: 'off', env: { SP: 'M', ML: 'M', IR: 'M' }, obs: { iso: 'ROU', year: 2023 }, ass: { iso: 'PRT', year: 2025 }, preset: null };
+}
+const DEMO = blankState();
+const NEW = blankState();
+function validLevel(k, l) { return typeof l === 'string' && META[k].levels.includes(l); }
+function complete(st) { return CWSI.ALL.every(k => validLevel(k, st.v[k])); }
+function envOf(st) {
+  if (st.envMode === 'off') return { env: null, why: null };
+  if (st.envMode === 'anchor') { const d = ANCH.derive(st.ass, st.obs); return { env: d.levels, why: d.why }; }
+  return { env: Object.assign({}, st.env), why: null };
+}
+function vectorString(v, env) {
+  let s = 'CWSI:1.0/' + CWSI.ALL.map(k => `${k}:${v[k] ?? '?'}`).join('/');
+  if (env) s += '/' + ['SP', 'ML', 'IR'].map(k => `${k}:${env[k]}`).join('/');
+  return s;
+}
+function envLabel(e) { return `${ANCH.names[e.iso] || e.iso} ${e.year}`; }
+function anchorSetLabel() {
+  const imp = ANCH.editions().filter(d => d.imported).map(d => `${d.anchor} ${d.edition}`);
+  return 'Table D-1, October 2026' + (imp.length ? `; imported: ${imp.join(', ')}` : '');
+}
+
+/* ======================================================================
+   4. Scoring sheet and result (used by the demonstration and the new assessment)
+   ====================================================================== */
+function segment(st, key, current, onPick, prefix) {
+  const wrap = document.createElement('div'); wrap.className = 'seg'; wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', META[key].name);
+  for (const lv of META[key].levels) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = lv; b.id = `${prefix}-seg-${key}-${lv}`;
+    if (lv === 'X') { b.className = 'x'; b.title = 'Not Defined'; } else b.title = WORD[lv];
+    b.setAttribute('aria-pressed', String(lv === current));
+    b.addEventListener('click', () => onPick(lv));
+    wrap.appendChild(b);
+  }
+  return wrap;
+}
+function textField(label, value, onInput, opts = {}) {
+  const l = document.createElement('label'); l.className = 'field' + (opts.wide ? ' wide' : '');
+  const s = document.createElement('span'); s.textContent = label;
+  const i = document.createElement(opts.area ? 'textarea' : 'input');
+  if (!opts.area) i.type = opts.type || 'text';
+  i.value = value || ''; if (opts.id) i.id = opts.id; if (opts.placeholder) i.placeholder = opts.placeholder;
+  i.addEventListener('input', () => onInput(i.value));
+  l.append(s, i); return l;
+}
+function countrySelect(id, iso, onChange) {
+  const s = document.createElement('select'); s.id = id;
+  for (const c of [...ANCH.REF].sort((a, b) => (ANCH.names[a] || a).localeCompare(ANCH.names[b] || b))) {
+    const o = document.createElement('option'); o.value = c; o.textContent = ANCH.names[c] || c; s.appendChild(o);
+  }
+  s.value = iso; s.addEventListener('change', () => onChange(s.value)); return s;
+}
+function buildSheet(st, root, prefix, full, onChange) {
+  root.innerHTML = '';
+  const h = document.createElement('div'); h.className = 'row'; h.style.justifyContent = 'space-between';
+  h.innerHTML = `<h3>Scoring sheet</h3>`;
+  root.appendChild(h);
+  const f = document.createElement('div'); f.className = 'fields';
+  const upd = (k) => (val) => { st[k] = val; onChange(false); };
+  f.append(textField('Campaign', st.campaign, upd('campaign'), { id: `${prefix}-campaign` }), textField('Scoring epoch', st.epoch, upd('epoch'), { id: `${prefix}-epoch`, type: 'date' }));
+  if (full) {
+    f.append(
+      textField('Short description', st.description, upd('description'), { id: `${prefix}-desc`, wide: true, area: true }),
+      textField('Target audience and objective', st.audience, upd('audience'), { id: `${prefix}-aud`, wide: true }),
+      textField('Scope decisions (activities included and excluded, with reasons)', st.scope, upd('scope'), { id: `${prefix}-scope`, wide: true, area: true }),
+      textField('Analyst', st.analyst, upd('analyst'), { id: `${prefix}-analyst` }),
+      textField('Date of scoring', st.scoredOn, upd('scoredOn'), { id: `${prefix}-scored`, type: 'date' }),
+      textField('Attribution (actor and confidence; not scored)', st.attribution, upd('attribution'), { id: `${prefix}-attr`, wide: true }),
+      textField('Isolated breakouts (recorded, not scored under Velocity)', st.breakouts, upd('breakouts'), { id: `${prefix}-brk`, wide: true }));
+  }
+  root.appendChild(f);
+  for (const [gid, label, keys, note] of [['exec', 'Execution', CWSI.EXEC, 'L · M · H · X (Not Defined)'], ['imp', 'Cognitive Impact', CWSI.IMP, 'N · L · M · H · X']]) {
+    const g = document.createElement('div'); g.className = 'group';
+    g.innerHTML = `<div class="group-head"><span class="label">${label}</span><span class="note">${note}</span></div>`;
+    for (const k of keys) {
+      const row = document.createElement('div'); row.className = 'metric';
+      const name = document.createElement('div'); name.className = 'name'; name.innerHTML = `${META[k].name}${rubButton(k)} <small>${META[k].hint}</small>`; wireRubButtons(name);
+      row.append(name, segment(st, k, st.v[k], lv => { st.v[k] = lv; if (st.ai && st.ai.metrics[k]) { const m = st.ai.metrics[k]; m.editedAfter = lv !== m.decision; if (!m.editedAfter) m.editReason = ''; } onChange(true); }, prefix));
+      if (st.ai && st.ai.metrics[k]) {
+        const m = st.ai.metrics[k], a = document.createElement('div'); a.className = 'ailine';
+        a.innerHTML = `<span class="pill plain">AI</span> proposal ${m.proposta ? `<b class="tier">${esc(m.proposta)}</b>` : 'none'} (${esc(m.concordanciaText)}); analyst decision <b class="tier">${esc(m.decision)}</b>${m.justification ? `: ${esc(m.justification)}` : ''}${m.editedAfter ? ' <span class="pill warn">changed here after the AI review</span>' : ''}`;
+        row.appendChild(a);
+        if (m.editedAfter) row.appendChild(textField('Reason for the change after the AI review (required)', m.editReason, val => { m.editReason = val; onChange(false); }, { id: `${prefix}-why-${k}`, wide: true }));
+      }
+      const d = document.createElement('details'); d.className = 'ev'; d.open = !!(st.open && st.open[k]); d.addEventListener('toggle', () => { (st.open = st.open || {})[k] = d.open; });
+      const s = document.createElement('summary'); s.textContent = (full || st.ev[k].alt) ? 'Evidence, source and annotated alternative' : 'Evidence and source';
+      const box = document.createElement('div'); box.className = 'evgrid';
+      const evf = textField('Evidence retained', st.ev[k].evidence, val => { st.ev[k].evidence = val; onChange(false); }, { area: true, id: `${prefix}-ev-${k}` });
+      box.appendChild(evf);
+      box.append(textField('Source and locator', st.ev[k].source, val => { st.ev[k].source = val; onChange(false); }, { id: `${prefix}-src-${k}` }));
+      if (full || st.ev[k].alt) box.append(textField('Annotated alternative', st.ev[k].alt, val => { st.ev[k].alt = val; onChange(false); }, { id: `${prefix}-alt-${k}` }));
+      d.append(s, box); row.appendChild(d);
+      g.appendChild(row);
+    }
+    root.appendChild(g);
+  }
+  // Environmental Modifiers
+  const ge = document.createElement('div'); ge.className = 'group';
+  ge.innerHTML = `<div class="group-head"><span class="label">Environmental Modifiers (optional)</span><span class="note">relative to the observed environment</span></div>`;
+  const mode = document.createElement('div'); mode.className = 'envmode'; mode.setAttribute('role', 'radiogroup'); mode.setAttribute('aria-label', 'Environmental mode');
+  for (const [val, txt] of [['off', 'Base score only'], ['anchor', 'Derive from anchors (36 countries)'], ['manual', 'Set levels directly']]) {
+    const l = document.createElement('label'); const r = document.createElement('input'); r.type = 'radio'; r.name = `${prefix}-envmode`; r.id = `${prefix}-env-${val}`; r.value = val; r.checked = st.envMode === val;
+    r.addEventListener('change', () => { st.envMode = val; onChange(true); });
+    l.append(r, document.createTextNode(' ' + txt)); mode.appendChild(l);
+  }
+  ge.appendChild(mode);
+  if (st.envMode === 'anchor') {
+    const sel = document.createElement('div'); sel.className = 'envsel';
+    for (const [key, label] of [['obs', 'Observed environment (where the impact was observed; year before the campaign)'], ['ass', 'Assessed environment (the user’s own)']]) {
+      const f2 = document.createElement('div'); f2.className = 'field';
+      const sp = document.createElement('span'); sp.textContent = label;
+      const pair = document.createElement('div'); pair.className = 'pair';
+      const cs = countrySelect(`${prefix}-${key}-iso`, st[key].iso, v => { st[key].iso = v; onChange(true); });
+      const y = document.createElement('input'); y.type = 'number'; y.id = `${prefix}-${key}-year`; y.min = 2000; y.max = 2100; y.value = st[key].year; y.setAttribute('aria-label', `${label}: year`);
+      y.addEventListener('change', () => { st[key].year = +y.value || st[key].year; onChange(true); });
+      pair.append(cs, y); f2.append(sp, pair); sel.appendChild(f2);
+    }
+    ge.appendChild(sel);
+  }
+  if (st.envMode === 'manual') {
+    for (const k of ['SP', 'ML', 'IR']) {
+      const row = document.createElement('div'); row.className = 'metric';
+      const name = document.createElement('div'); name.className = 'name'; name.innerHTML = `${META[k].name} <small>${META[k].hint}</small>`;
+      row.append(name, segment(st, k, st.env[k], lv => { st.env[k] = lv; onChange(true); }, prefix)); ge.appendChild(row);
+    }
+  }
+  const rs = document.createElement('div'); rs.className = 'reasons'; rs.id = `${prefix}-reasons`; ge.appendChild(rs);
+  root.appendChild(ge);
+}
+function levelCells(lv) {
+  const scale = ['L', 'M', 'H'], idx = scale.indexOf(lv);
+  const wrap = document.createElement('div'); wrap.className = 'cells' + (lv === 'X' ? ' x' : ''); wrap.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+  for (let i = 0; i < 3; i++) { const c = document.createElement('i'); if (idx >= 0 && i <= idx) c.className = 'on'; wrap.appendChild(c); }
+  return wrap;
+}
+function record(st) {
+  const { env, why } = envOf(st);
+  const base = complete(st) ? CWSI.assess(st.v, null) : null;
+  const shown = base && env ? CWSI.assess(st.v, env) : base;
+  return {
+    instrument: 'CWSI 1.0', campaign: st.campaign, description: st.description || undefined, targetAudienceAndObjective: st.audience || undefined,
+    scopeDecisions: st.scope || undefined, epoch: st.epoch, analyst: st.analyst || undefined, dateOfScoring: st.scoredOn || undefined,
+    vector: vectorString(st.v, null),
+    executionScore: base ? +fmt2(base.es) : null, cognitiveImpactScore: base ? +fmt2(base.cis) : null, score: base ? base.score : null, rating: base ? base.band : null,
+    provisional: base && base.provisional ? { undefinedMetrics: base.undefinedMetrics, interval: base.interval } : null,
+    metrics: Object.fromEntries(CWSI.ALL.map(k => [k, { level: st.v[k], evidence: st.ev[k].evidence || undefined, source: st.ev[k].source || undefined, annotatedAlternative: st.ev[k].alt || undefined }])),
+    attribution: st.attribution || undefined, isolatedBreakouts: st.breakouts || undefined,
+    environmental: env && base ? {
+      mode: st.envMode, observed: st.envMode === 'anchor' ? envLabel(st.obs) : null, assessed: st.envMode === 'anchor' ? envLabel(st.ass) : null,
+      anchorSet: st.envMode === 'anchor' ? anchorSetLabel() : null,
+      editions: st.envMode === 'anchor' ? Object.fromEntries(Object.values(why).flatMap(w => w.detail).map(d => [d.anchor, { observed: d.eo ? d.eo.edition : null, assessed: d.ea ? d.ea.edition : null, terciles: d.level ? `T${d.to} to T${d.ta}` : null }])) : null,
+      levels: env, reasons: why ? Object.fromEntries(Object.entries(why).map(([m, w]) => [m, w.reason])) : null,
+      vector: vectorString(st.v, env), score: shown.score, rating: shown.band, provisional: shown.provisional ? { interval: shown.interval } : null } : null,
+    aiAssistance: st.ai ? Object.assign({}, st.ai.provenance, { changedAfterReview: Object.fromEntries(CWSI.ALL.filter(k => st.v[k] !== st.ai.metrics[k].decision).map(k => [k, { level: st.v[k] || null, reason: (st.ai.metrics[k].editReason || '').trim() || null }])) }) : null,
+  };
+}
+function renderResult(st, root, prefix, opts = {}) {
+  root.innerHTML = '';
+  const h = document.createElement('h3'); h.textContent = 'Assessment'; root.appendChild(h);
+  const { env, why } = envOf(st);
+  // anchor reasons under the sheet
+  const rs = $(`${prefix}-reasons`);
+  if (rs) {
+    rs.innerHTML = '';
+    if (st.envMode === 'anchor' && why) {
+      for (const mod of ['SP', 'ML', 'IR']) {
+        const w = why[mod];
+        const age = (ed, e, which) => ed && e.year - ed.dataYear > 2 ? `; the ${which} edition describes ${ed.dataYear}, ${e.year - ed.dataYear} years before ${e.year}` : '';
+        const det = w.detail.map(d => `${ANCH.DEFS[d.anchor].name}: ${d.level ? WORD[d.level] + ` (${d.note}; ${d.eo.edition} and ${d.ea.edition}${age(d.eo, st.obs, 'observed')}${age(d.ea, st.ass, 'assessed')})` : d.note}`).join('; ');
+        const div = document.createElement('div'); div.innerHTML = `<b>${mod}:${env[mod]}</b><span>${WORD[env[mod]]} (${w.reason}). ${esc(det)}.</span>`; rs.appendChild(div);
+      }
+    }
+  }
+  if (!complete(st)) {
+    const missing = CWSI.ALL.filter(k => !validLevel(k, st.v[k])).map(k => META[k].name);
+    const e = document.createElement('div'); e.className = 'empty';
+    e.innerHTML = `<b>Set all six metrics to compute the score.</b><br>Still to set: ${esc(missing.join(', '))}. Use X (Not Defined) where the evidence available at the epoch supports no level: the console then reports a provisional score and its interval (Section 4.2.2). Or start from the <a href="#ai">AI assistant</a>.`;
+    root.appendChild(e); return;
+  }
+  const base = CWSI.assess(st.v, null);
+  const shown = env ? CWSI.assess(st.v, env) : base;
+  const prov = shown.provisional ? `Provisional (${shown.undefinedMetrics.join(', ')} Not Defined); interval ${fmt1(shown.interval[0])} to ${fmt1(shown.interval[1])}` : (env ? 'Environmental score for the assessed environment' : 'Base score');
+  const intW = shown.provisional && shown.interval[1] > shown.interval[0];
+  root.insertAdjacentHTML('beforeend', `
+    <div class="layer1"><div class="score" id="${prefix}-score">${fmt1(shown.score)}</div>
+      <div><span class="chip band-${shown.band}">${shown.band}</span><div class="prov">${esc(prov)}</div><div class="resp">${esc(RESPONSE[shown.band])}</div></div></div>
+    <div><div class="scale" aria-hidden="true">
+      <div class="track"><span style="width:1%;background:var(--sev-none)"></span><span style="width:38%;background:var(--sev-low)"></span><span style="width:30%;background:var(--sev-medium)"></span><span style="width:20%;background:var(--sev-high)"></span><span style="width:11%;background:var(--sev-critical)"></span></div>
+      ${intW ? `<div class="int" style="left:${shown.interval[0] * 10}%;width:${(shown.interval[1] - shown.interval[0]) * 10}%"></div>` : ''}
+      <div class="pt" style="left:${shown.score * 10}%"></div></div>
+      <div class="ticks"><span style="left:0">0</span><span style="left:39%">3.9</span><span style="left:69%">6.9</span><span style="left:89%">8.9</span><span style="left:100%">10</span></div></div>
+    <div class="subs">
+      <div class="sub-card"><span class="label">Execution Score (ES)</span><span class="v">${fmt2(shown.es)}${CWSI.EXEC.some(k => st.v[k] === 'X') ? ' <small class="note">(prov.)</small>' : ''}</span><div class="bar"><span style="width:${Math.min(100, shown.es / 3.887 * 100)}%"></span></div><span class="note">maximum 3.89</span></div>
+      <div class="sub-card"><span class="label">Cognitive Impact Score (CIS${env ? ', environmental' : ''})</span><span class="v">${fmt2(shown.cis)}${CWSI.IMP.some(k => st.v[k] === 'X') ? ' <small class="note">(prov.)</small>' : ''}</span><div class="bar"><span style="width:${Math.min(100, shown.cis / 5.8731 * 100)}%"></span></div><span class="note">maximum 5.87${env ? `; base CIS ${fmt2(base.cis)}` : ''}</span></div>
+    </div>
+    <div class="group"><span class="label">Vector string</span>
+      <div class="vector" id="${prefix}-vector">${esc(vectorString(st.v, null))}</div>
+      ${env ? `<div class="vector" id="${prefix}-vectorEnv">${esc(vectorString(st.v, env))}${st.envMode === 'anchor' ? `  (observed: ${esc(envLabel(st.obs))}; assessed: ${esc(envLabel(st.ass))}; anchor set: ${esc(anchorSetLabel())})` : ''}</div>` : ''}
+      <div class="row"><button type="button" class="btn" id="${prefix}-copyVector">Copy vector</button>
+        ${opts.full ? `<button type="button" class="btn" id="${prefix}-json">Download JSON</button><a class="btn" href="#report">Open report</a>` : `<button type="button" class="btn" id="${prefix}-copyRecord">Copy record (JSON)</button>`}
+        <span class="toast" id="${prefix}-toast"></span></div></div>
+    <div class="group"><span class="label">Level of each metric</span><div class="levels" id="${prefix}-levels"></div></div>`);
+  const lvl = $(`${prefix}-levels`);
+  for (const k of [...CWSI.ALL, ...(env ? ['SP', 'ML', 'IR'] : [])]) {
+    const lv = CWSI.ALL.includes(k) ? st.v[k] : env[k];
+    const row = document.createElement('div'); row.className = 'lv';
+    const n = document.createElement('span'); n.textContent = META[k].name;
+    const c = document.createElement('code'); c.textContent = lv;
+    row.append(n, levelCells(lv), c); lvl.appendChild(row);
+  }
+  if (env) {
+    const eff = [];
+    for (const mod of ['SP', 'ML', 'IR']) {
+      const only = { SP: 'M', ML: 'M', IR: 'M' }; only[mod] = env[mod];
+      const d = CWSI.assess(st.v, only).score - base.score;
+      const pair = { SP: 'BI', ML: 'PI', IR: 'ITI' }[mod];
+      eff.push(`<div><span>${mod}:${env[mod]}</span> alone moves the score ${Math.abs(d) < 1e-9 ? 'by 0.0' : (d > 0 ? 'up by ' : 'down by ') + fmt1(Math.abs(d))}${Math.abs(d) < 1e-9 && (env[mod] === 'M' || env[mod] === 'X') ? ' (neutral level)' : ''}${Math.abs(d) < 1e-9 && env[mod] !== 'M' && env[mod] !== 'X' ? ` (paired ${pair} contributes nothing)` : ''}</div>`);
+    }
+    root.insertAdjacentHTML('beforeend', `<div class="group"><span class="label">Base and environmental score</span><div class="compare">
+      <div class="cmp"><span class="note">Base (observed environment)</span><span class="v">${fmt1(base.score)}</span><span><span class="chip band-${base.band}">${base.band}</span></span></div>
+      <div class="cmp"><span class="note">Environmental (assessed environment)</span><span class="v">${fmt1(shown.score)}</span><span><span class="chip band-${shown.band}">${shown.band}</span></span></div></div>
+      <div class="effects">${eff.join('')}</div></div>`);
+  }
+  if (!opts.full) root.insertAdjacentHTML('beforeend', `<div class="group"><span class="label">Structured record</span><textarea class="record" id="${prefix}-record" readonly aria-label="Structured record of the assessment"></textarea></div>`);
+  const rec = JSON.stringify(record(st), null, 2);
+  if (!opts.full) $(`${prefix}-record`).value = rec;
+  $(`${prefix}-copyVector`).addEventListener('click', () => copyText(env ? vectorString(st.v, env) : vectorString(st.v, null), `${prefix}-toast`));
+  if (opts.full) $(`${prefix}-json`).addEventListener('click', () => download(fileName(st, 'json'), rec, 'application/json'));
+  else $(`${prefix}-copyRecord`).addEventListener('click', () => copyText(rec, `${prefix}-toast`, `${prefix}-record`));
+}
+async function copyText(text, toastId, fallbackId) {
+  const t = $(toastId);
+  try { await navigator.clipboard.writeText(text); t.textContent = 'Copied'; }
+  catch (e) { if (fallbackId) { const ta = $(fallbackId); ta.focus(); ta.select(); } t.textContent = 'Copy blocked here; select the text and copy it manually'; }
+  setTimeout(() => { t.textContent = ''; }, 2500);
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type }); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function fileName(st, ext) { return `CWSI_${(st.campaign || 'assessment').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}_${today()}.${ext}`; }
+
+/* demonstration page */
+function keepFocus(fn) { const a = document.activeElement, id = a && a.id; fn(); if (id && $(id) && document.activeElement !== $(id)) $(id).focus(); }
+function demoChanged(rebuild) { if (rebuild) keepFocus(() => buildSheet(DEMO, $('demo-sheet'), 'd', false, demoChanged)); renderResult(DEMO, $('demo-result'), 'd'); }
+function applyPreset(key) {
+  const p = PRESETS[key]; Object.assign(DEMO, blankState());
+  DEMO.campaign = p.campaign; DEMO.epoch = p.epoch; DEMO.scoredOn = ''; DEMO.v = Object.assign({}, p.v); DEMO.envMode = p.envMode; DEMO.preset = key;
+  if (p.obs) { DEMO.obs = Object.assign({}, p.obs); DEMO.ass = Object.assign({}, p.ass); }
+  const e = PRESET_EVIDENCE[key];
+  if (e) {
+    for (const f of ['description', 'scope', 'attribution', 'breakouts']) DEMO[f] = e[f] || '';
+    for (const k of CWSI.ALL) DEMO.ev[k] = Object.assign({ evidence: '', source: '', alt: '' }, e.ev[k]);
+  }
+  document.querySelectorAll('.presets button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === key)));
+  demoChanged(true);
+}
+document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+/* new assessment page */
+function newChanged(rebuild) { if (rebuild) keepFocus(() => buildSheet(NEW, $('new-sheet'), 'n', true, newChanged)); renderResult(NEW, $('new-result'), 'n', { full: true }); }
+let clearArmed = false;
+$('new-clear').addEventListener('click', () => {
+  const b = $('new-clear');
+  if (!clearArmed) { clearArmed = true; b.textContent = 'Click again to clear'; setTimeout(() => { clearArmed = false; b.textContent = 'Clear sheet'; }, 3000); return; }
+  clearArmed = false; b.textContent = 'Clear sheet'; Object.assign(NEW, blankState()); newChanged(true);
+});
+
+/* ======================================================================
+   5. AI assistant
+   ====================================================================== */
+const AI = { connected: false, estado: null, casoId: null, sources: [], approved: new Set(), panel: null, decisions: {}, timer: null, ctrl: null };
+const FROZEN_PROMPT = 'ccc43f737e51', APPROVED_MODELS = ['nvidia/nemotron-3-super-120b-a12b', 'openai/gpt-oss-120b', 'meta-models/muse-spark-open'];
+const AVISO_EN = { 'perfil pessoal': 'personal profile', 'ficheiro de dados ou feed': 'very long text (data file, feed or long report); only the first 15,000 characters are sent', 'sem data de publicação': 'no publication date' };
+const ESTADO_EN = { exata: ['verified', 'ok'], fragmentos: ['joined passages: not allowed by the prompt, not counted', 'warn'], outra_fonte: ['found in another source', 'warn'], nao_encontrada: ['not found in the sources', 'bad'], nao_verificada: ['not checked', 'warn'] };
+const CONC_EN = { todos: ['all agree', 'ok'], maioria: ['majority', 'warn'], nenhuma: ['no agreement', 'bad'], 'um modelo': ['one model only', 'warn'], 'sem propostas': ['no valid proposal', 'bad'] };
+async function api(path, body, signal) {
+  let r;
+  try { r = await fetch(path, { method: body ? 'POST' : 'GET', headers: body ? { 'Content-Type': 'application/json', 'X-CWSI': '1' } : {}, body: body ? JSON.stringify(body) : undefined, signal }); }
+  catch (e) {
+    if (e.name === 'AbortError') throw new Error('cancelled');
+    if (AI.connected) setDisconnected(); throw new Error('the AI module does not answer; start it again with python cwsi_ia.py servidor');
+  }
+  let d = null; try { d = await r.json(); } catch (e) { /* no JSON */ }
+  if (!r.ok) throw new Error((d && d.erro) || `HTTP ${r.status}`);
+  return d;
+}
+async function checkModule() {
+  const st = $('ai-status');
+  if (!location.protocol.startsWith('http')) { setDisconnected(); return; }
+  try {
+    AI.estado = await api('/api/estado'); AI.connected = true;
+    st.innerHTML = `<span class="dot on"></span><span><b>AI module connected.</b> Prompt ${esc(AI.estado.prompt)} (${esc(AI.estado.hash_prompt)})${AI.estado.congelado === false ? ' <span class="pill bad">differs from the frozen prompt</span>' : ', frozen'}; models: ${AI.estado.modelos.map(m => `${esc(m.nome)} (${esc(m.empresa)})`).join(', ')}. Cost cap ${AI.estado.teto_usd.toFixed(2)} USD per request.</span>`;
+  } catch (e) { setDisconnected(); }
+  $('ai-search').disabled = !AI.connected;
+}
+function setDisconnected() {
+  AI.connected = false;
+  $('ai-status').innerHTML = `<span class="dot"></span><span><b>AI module not connected.</b> To search and request proposals, open the console with <code>python cwsi_ia.py servidor</code> in the cwsi-ia folder. Without it, results produced earlier can still be imported (…__painel.json).</span>`;
+  $('ai-search').disabled = true;
+}
+function startBusy(id, text) {
+  const b = $(id); const t0 = Date.now(); b.hidden = false;
+  const tick = () => { b.textContent = `${text} ${Math.round((Date.now() - t0) / 1000)} s`; };
+  tick(); clearInterval(AI.timer); AI.timer = setInterval(tick, 1000);
+}
+function stopBusy(id) { clearInterval(AI.timer); $(id).hidden = true; }
+function showErr(id, msg) { const e = $(id); e.hidden = !msg; e.textContent = msg || ''; }
+$('ai-epoch').value = today();
+$('ai-suggest').addEventListener('click', () => {
+  const n = $('ai-name').value.trim(); if (!n) { showErr('ai-err1', 'Enter the campaign name first.'); return; }
+  showErr('ai-err1', '');
+  const sug = [`${n} influence operation report`, `${n} accounts posts platforms spread`, `${n} impact response investigation`];
+  ['ai-q1', 'ai-q2', 'ai-q3'].forEach((id, i) => { if (!$(id).value.trim()) $(id).value = sug[i]; });
+});
+$('ai-search').addEventListener('click', async () => {
+  showErr('ai-err1', '');
+  const body = { nome: $('ai-name').value.trim(), epoca: $('ai-epoch').value, audiencia: $('ai-audience').value.trim(), descricao: $('ai-desc').value.trim(),
+    pesquisas: ['ai-q1', 'ai-q2', 'ai-q3'].map(id => $(id).value.trim()).filter(Boolean) };
+  if (!body.nome || !body.epoca || !body.pesquisas.length) { showErr('ai-err1', 'Enter the campaign name, the epoch and at least one search query.'); return; }
+  $('ai-search').disabled = true; startBusy('ai-busy1', 'Searching open sources published by the epoch…');
+  try {
+    const r = await api('/api/pesquisar', body);
+    AI.casoId = r.caso_id; AI.sources = r.fontes; AI.panel = null; AI.decisions = {};
+    const past = body.epoca < today();     // an undated source cannot be shown to precede a past epoch: the analyst ticks it deliberately
+    AI.approved = new Set(r.fontes.filter(f => !f.texto_removido && !f.avisos.some(a => a === 'perfil pessoal' || a === 'ficheiro de dados ou feed' || (past && a === 'sem data de publicação'))).map(f => f.id));
+    renderSources(); $('ai-step2').hidden = false; $('ai-step3').hidden = true;
+    const failed = (r.pesquisas || []).filter(q => q.estado !== 200);
+    if (failed.length) showErr('ai-err1', `${failed.length} of ${r.pesquisas.length} searches returned nothing (${failed.map(q => q.estado ? 'HTTP ' + q.estado : 'no connection').join(', ')}).`);
+    $('ai-step2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { showErr('ai-err1', `Search failed: ${e.message}`); }
+  finally { stopBusy('ai-busy1'); $('ai-search').disabled = !AI.connected; }
+});
+function domain(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+function srcCard(f, opts = {}) {
+  const on = opts.used ? !opts.excluded : AI.approved.has(f.id);
+  const div = document.createElement('div'); div.className = 'src' + (on ? '' : ' off');
+  const warn = (f.avisos || []).map(a => `<span class="pill warn">${esc(AVISO_EN[a] || a)}</span>`).join(' ');
+  const date = f.data_publicacao ? `· ${esc(String(f.data_publicacao).slice(0, 16))}` : '';
+  const box = opts.used ? `<span class="pill ${opts.excluded ? 'bad' : 'ok'}">${opts.excluded ? 'excluded' : 'sent'}</span>` : `<input type="checkbox" id="src-${esc(f.id)}" ${on ? 'checked' : ''} ${f.texto_removido ? 'disabled title="Personal profile: text not kept, cannot be sent"' : ''} aria-label="Send ${esc(f.id)} to the models">`;
+  div.innerHTML = `${box}<div style="display:grid;gap:3px;min-width:0"><div><b class="tier">${esc(f.id)}</b> ${/^https?:\/\//i.test(f.url || '') ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.titulo || f.url)}</a>` : esc(f.titulo || f.url || 'no link')}</div>
+    <div class="meta"><span>${esc(domain(f.url))}</span>${date ? `<span>${date}</span>` : ''}${f.caracteres ? `<span>· ${f.caracteres < 1000 ? 'under 1k' : Math.round(f.caracteres / 1000) + 'k'} characters</span>` : ''} ${warn}</div></div>
+    ${f.texto_removido ? '<span class="note">Text not kept (personal profile).</span>' : f.excerto ? `<details><summary>Excerpt</summary>${esc(f.excerto)}</details>` : ''}`;
+  if (!opts.used) div.querySelector('input').addEventListener('change', e => { e.target.checked ? AI.approved.add(f.id) : AI.approved.delete(f.id); div.classList.toggle('off', !e.target.checked); updateCost(); });
+  return div;
+}
+function renderSources() {
+  const box = $('ai-sources'); box.innerHTML = '';
+  AI.sources.forEach(f => box.appendChild(srcCard(f)));
+  updateCost();
+}
+function updateCost() {
+  $('ai-srccount').textContent = `${AI.approved.size} of ${AI.sources.length} sources ticked`;
+  if (!AI.estado) { $('ai-cost').textContent = ''; return; }
+  const chars = AI.estado.caracteres_prompt + AI.sources.filter(f => AI.approved.has(f.id)).reduce((s, f) => s + Math.min(f.caracteres || 0, AI.estado.max_caracteres_fonte) + 300, 0);
+  const tok = chars / 3.5, reps = +$('ai-reps').value;
+  const cost = AI.estado.modelos.reduce((s, m) => s + tok * m.preco_entrada / 1e6 + AI.estado.max_tokens * m.preco_saida / 1e6, 0) * reps;
+  $('ai-cost').textContent = `Estimated cost at most ${cost.toFixed(2)} USD (session so far ${(AI.estado.gasto_sessao_usd || 0).toFixed(2)} of ${(AI.estado.teto_sessao_usd || 0).toFixed(2)} USD)`;
+  $('ai-run').disabled = AI.approved.size === 0;
+}
+$('ai-reps').addEventListener('change', updateCost);
+$('ai-run').addEventListener('click', async () => {
+  showErr('ai-err2', '');
+  if (!AI.approved.size) { showErr('ai-err2', 'Tick at least one source.'); return; }
+  $('ai-run').disabled = true; startBusy('ai-busy2', 'Three models are reading the sources…');
+  AI.ctrl = new AbortController(); $('ai-cancel').hidden = false;
+  try {
+    const p = await api('/api/propor', { caso_id: AI.casoId, aprovadas: [...AI.approved], repeticoes: +$('ai-reps').value }, AI.ctrl.signal);
+    loadPanel(p);
+  } catch (e) {
+    showErr('ai-err2', e.message === 'cancelled'
+      ? 'Cancelled. Calls already under way finish on the server and are charged; their results are saved in the propostas folder (…__painel.json) and can be imported. No further calls are made.'
+      : `Request failed: ${e.message}`);
+  } finally {
+    AI.ctrl = null; $('ai-cancel').hidden = true; stopBusy('ai-busy2'); $('ai-run').disabled = AI.approved.size === 0;
+    try { AI.estado = await api('/api/estado'); updateCost(); } catch (e) { /* the banner already reports a lost connection */ }
+  }
+});
+$('ai-cancel').addEventListener('click', () => {
+  if (!AI.ctrl) return;
+  api('/api/cancelar', {}).catch(() => { /* the request below is aborted anyway */ });
+  AI.ctrl.abort();
+});
+$('ai-import').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  showErr('ai-err1', '');
+  try {
+    const p = cleanPanel(JSON.parse(await file.text()));
+    AI.sources = []; AI.casoId = null;
+    $('ai-name').value = p.caso.nome || ''; $('ai-epoch').value = p.caso.epoca || ''; $('ai-audience').value = p.caso.audiencia || ''; $('ai-desc').value = p.caso.descricao || '';
+    $('ai-step2').hidden = true; loadPanel(p);
+  } catch (err) { showErr('ai-err1', `Import failed: ${err.message}.`); }
+  e.target.value = '';
+});
+function cleanPanel(p) {
+  const bad = () => new Error('this is not a complete results file of the AI module (…__painel.json)');
+  if (!p || p.formato !== 'cwsi-painel-ia/1' || !p.caso || !p.metricas || !p.modelos) throw bad();
+  const lv = x => (typeof x === 'string' && /^[NLMHX]$/.test(x)) ? x : '?';
+  const num = x => Number.isFinite(+x) ? +x : 0, str = x => String(x ?? '');
+  const url = u => /^https?:\/\//i.test(str(u)) ? str(u) : '';
+  const modelos = {};
+  for (const [c, m] of Object.entries(p.modelos)) if (/^[A-Za-z0-9_-]+$/.test(c) && m) modelos[c] = { id: str(m.id), nome: str(m.nome || c), empresa: str(m.empresa), execucoes: num(m.execucoes), falhas: num(m.falhas), devolvidos: Array.isArray(m.devolvidos) ? m.devolvidos.map(str) : [] };
+  const metricas = {};
+  for (const k of CWSI.ALL) {
+    const m = p.metricas[k]; if (!m) throw bad();
+    const por = {};
+    for (const [c, pm] of Object.entries(m.por_modelo || {})) if (modelos[c] && pm) por[c] = {
+      niveis: (pm.niveis || []).map(lv), modal: str(pm.modal || '?').split('/').map(lv).join('/'), n: num(pm.n),
+      execucoes: (pm.execucoes || []).map(r => ({ level: lv(r.level), alternative: r.alternative == null ? null : lv(String(r.alternative).toUpperCase()), reason: str(r.reason), confidence: str(r.confidence),
+        evidence: (r.evidence || []).map(e => ({ source: str(e.source), quote: str(e.quote), estado: str(e.estado || 'nao_verificada') })) })) };
+    metricas[k] = { por_modelo: por, proposta: validLevel(k, m.proposta) ? m.proposta : null, concordancia: str(m.concordancia) };
+  }
+  const ref = p.referencia && typeof p.referencia === 'object' ? Object.fromEntries(CWSI.ALL.filter(k => p.referencia[k]).map(k => [k, lv(p.referencia[k])])) : null;
+  return { formato: p.formato, caso: { id: str(p.caso.id), nome: str(p.caso.nome), descricao: str(p.caso.descricao), audiencia: str(p.caso.audiencia), epoca: str(p.caso.epoca) }, referencia: ref,
+    prompt: str(p.prompt), hash_prompt: str(p.hash_prompt), hash_fontes: str(p.hash_fontes), modelos, metricas,
+    fontes: (p.fontes || []).map(f => ({ id: str(f.id), titulo: str(f.titulo), url: url(f.url), data_publicacao: f.data_publicacao ? str(f.data_publicacao) : null })),
+    fontes_excluidas: (p.fontes_excluidas || []).map(str), custo_usd: num(p.custo_usd), segundos: num(p.segundos), data: str(p.data) };
+}
+function loadPanel(raw) {
+  const p = cleanPanel(raw);            // throws before any state is changed
+  AI.panel = p; AI.decisions = {};
+  for (const k of CWSI.ALL) AI.decisions[k] = { level: p.metricas[k].proposta || '', confirmed: false, justification: '' };
+  renderPanel(); $('ai-step3').hidden = false; $('ai-step3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function renderPanel() {
+  const p = AI.panel, models = Object.keys(p.modelos), hasRef = !!(p.referencia && Object.keys(p.referencia).length);
+  const runs = models.map(c => p.modelos[c].execucoes).reduce((a, b) => a + b, 0);
+  $('ai-runinfo').textContent = `${p.caso.nome}, epoch ${p.caso.epoca} · ${runs} runs · ${p.custo_usd.toFixed(2)} USD · prompt ${p.hash_prompt}`;
+  const odd = [p.hash_prompt === FROZEN_PROMPT ? '' : `prompt ${p.hash_prompt || 'unknown'} is not the frozen prompt ${FROZEN_PROMPT}`, ...Object.values(p.modelos).filter(m => !APPROVED_MODELS.includes(m.id)).map(m => `${m.nome} (${m.id || 'no identifier'}) is not an approved model`),
+    ...Object.values(p.modelos).filter(m => m.devolvidos.some(x => x !== m.id)).map(m => `the service answered for ${m.nome} with ${m.devolvidos.filter(x => x !== m.id).join(', ')}`)].filter(Boolean);
+  if (odd.length) $('ai-runinfo').textContent += ' · CHECK BEFORE USE: ' + odd.join('; ');
+  let h = `<thead><tr><th>Metric</th>${models.map(c => `<th>${esc(p.modelos[c].nome)}<small>${esc(p.modelos[c].empresa)} · ${esc(p.modelos[c].execucoes)} run${p.modelos[c].execucoes === 1 ? '' : 's'}${p.modelos[c].falhas ? `, ${esc(p.modelos[c].falhas)} failed` : ''}</small></th>`).join('')}<th>Agreement</th><th>Proposed</th>${hasRef ? '<th>Thesis<small>Table 11</small></th>' : ''}<th>Analyst decision</th></tr></thead><tbody>`;
+  for (const k of CWSI.ALL) {
+    const m = p.metricas[k], d = AI.decisions[k];
+    const [ct, cc] = CONC_EN[m.concordancia] || [m.concordancia, 'plain'];
+    const cells = models.map(c => {
+      const pm = m.por_modelo[c];
+      if (!pm) return '<td class="lvcell note">no valid run</td>';
+      return `<td class="lvcell"><span class="lvtag">${esc(pm.modal)}</span>${pm.niveis.length > 1 ? `<span class="stab">${esc(pm.n)}/${pm.niveis.length}</span>` : ''}<button type="button" class="infobtn" data-k="${k}" data-c="${esc(c)}" aria-label="Basis of ${esc(p.modelos[c].nome)} for ${META[k].name}">info</button></td>`;
+    }).join('');
+    const opts = ['', ...META[k].levels].map(l => `<option value="${l}" ${d.level === l ? 'selected' : ''}>${l ? `${l} (${WORD[l]})` : 'choose'}</option>`).join('');
+    const needJ = d.level && d.level !== m.proposta;
+    h += `<tr><th scope="row">${META[k].name}${rubButton(k)}<small class="note" style="display:block;font-weight:400">${k}</small></th>${cells}
+      <td><span class="pill ${cc}">${esc(ct)}</span></td>
+      <td class="lvcell"><span class="lvtag">${esc(m.proposta) || '–'}</span></td>
+      ${hasRef ? `<td class="lvcell"><span class="lvtag">${esc(p.referencia[k] || '?')}</span></td>` : ''}
+      <td><div class="decision"><div class="row"><select id="dec-${k}" aria-label="Analyst level for ${META[k].name}">${opts}</select>
+        <label><input type="checkbox" id="conf-${k}" ${d.confirmed ? 'checked' : ''} ${d.level ? '' : 'disabled'}> confirmed</label></div>
+        ${needJ ? `<input type="text" id="just-${k}" placeholder="Reason for the change (required)" value="${esc(d.justification)}" aria-label="Reason for the change of ${META[k].name}">` : ''}</div></td></tr>`;
+  }
+  $('ai-table').innerHTML = h + '</tbody>';
+  $('ai-table').querySelectorAll('.infobtn[data-c]').forEach(b => b.addEventListener('click', () => openInfo(b.dataset.k, b.dataset.c)));
+  wireRubButtons($('ai-table'));
+  for (const k of CWSI.ALL) {
+    $(`dec-${k}`).addEventListener('change', e => { AI.decisions[k].level = e.target.value; AI.decisions[k].confirmed = false; renderPanel(); $(`dec-${k}`).focus(); });
+    $(`conf-${k}`).addEventListener('change', e => { AI.decisions[k].confirmed = e.target.checked; updateConfirm(); });
+    const j = $(`just-${k}`); if (j) j.addEventListener('input', e => { AI.decisions[k].justification = e.target.value; updateConfirm(); });
+  }
+  const used = $('ai-sources-used'); used.innerHTML = '';
+  p.fontes.forEach(f => used.appendChild(srcCard(f, { used: true })));
+  (p.fontes_excluidas || []).forEach(id => { const f = AI.sources.find(s => s.id === id) || { id, url: '', titulo: 'excluded by the analyst' }; used.appendChild(srcCard(f, { used: true, excluded: true })); });
+  updateConfirm();
+}
+function decisionReady(k) {
+  const d = AI.decisions[k], m = AI.panel.metricas[k];
+  return d.level && d.confirmed && (d.level === m.proposta || d.justification.trim().length >= 3);
+}
+function updateConfirm() {
+  const n = CWSI.ALL.filter(decisionReady).length;
+  $('ai-confirmcount').textContent = `${n} of 6 metrics confirmed${n < 6 ? '; a changed level needs a reason' : ''}`;
+  $('ai-send').disabled = n < 6;
+}
+function srcById(id) { return (AI.panel.fontes || []).find(f => f.id === id) || { id, titulo: id, url: '' }; }
+function openInfo(k, c) {
+  const p = AI.panel, pm = p.metricas[k].por_modelo[c];
+  $('info-title').textContent = `${META[k].name}: ${p.modelos[c].nome} (${p.modelos[c].empresa})`;
+  let h = `<p class="note">Levels in the ${pm.niveis.length} run${pm.niveis.length === 1 ? '' : 's'}: <b class="tier">${esc(pm.niveis.join(', '))}</b>. Each quotation was checked automatically against the source it cites. Criteria of each level: ${rubButton(k)}</p>`;
+  pm.execucoes.forEach((r, i) => {
+    h += `<div class="run"><div><b>Run ${i + 1}: <span class="tier">${esc(r.level)}</span></b>${r.alternative ? ` · annotated alternative <span class="tier">${esc(r.alternative)}</span>` : ''}${r.confidence ? ` · model confidence ${esc(r.confidence)}` : ''}</div>
+      <div>${esc(r.reason)}</div>`;
+    if (!r.evidence.length) h += `<div class="note">No quotation given${r.level === 'X' ? ' (allowed for Not Defined)' : ''}.</div>`;
+    for (const e of r.evidence) {
+      const [et, ec] = ESTADO_EN[e.estado] || [e.estado, 'warn'], s = srcById(e.source);
+      h += `<div class="quote ${ec}"><span>“${esc(e.quote)}”</span><cite>${esc(e.source)} · ${/^https?:\/\//i.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.titulo || s.url)}</a>` : esc(s.titulo || s.url)}${s.data_publicacao ? ` · ${esc(String(s.data_publicacao).slice(0, 16))}` : ''} · <span class="pill ${ec}">${esc(et)}</span></cite></div>`;
+    }
+    h += '</div>';
+  });
+  $('info-body').innerHTML = h; wireRubButtons($('info-body')); $('info-dlg').showModal();
+}
+$('info-close').addEventListener('click', () => $('info-dlg').close());
+$('info-dlg').addEventListener('click', e => { if (e.target === $('info-dlg')) $('info-dlg').close(); });
+let sendArmed = false;
+function hasWork(st) { return !!(st.campaign || CWSI.ALL.some(k => st.v[k]) || CWSI.ALL.some(k => st.ev[k].evidence)); }
+window.addEventListener('beforeunload', e => { if (hasWork(NEW)) { e.preventDefault(); e.returnValue = ''; } });
+$('ai-send').addEventListener('click', () => {
+  const b = $('ai-send');
+  if (hasWork(NEW) && !sendArmed) { sendArmed = true; b.textContent = 'Click again to replace the current new assessment'; setTimeout(() => { sendArmed = false; b.textContent = 'Send to new assessment'; }, 4000); return; }
+  sendArmed = false; b.textContent = 'Send to new assessment';
+  const p = AI.panel;
+  Object.assign(NEW, blankState());
+  NEW.campaign = p.caso.nome || ''; NEW.epoch = p.caso.epoca || ''; NEW.description = p.caso.descricao || ''; NEW.audience = p.caso.audiencia || '';
+  const metrics = {};
+  for (const k of CWSI.ALL) {
+    const d = AI.decisions[k], m = p.metricas[k];
+    NEW.v[k] = d.level;
+    // evidence: verified quotations from the models whose level matches the analyst's decision, then from the others
+    const quotes = [], srcs = new Set(), seen = [], key = s => s.normalize('NFKD').replace(/\s+/g, ' ').toLowerCase();
+    const order = Object.keys(m.por_modelo).sort((a, b) => (m.por_modelo[b].modal === d.level) - (m.por_modelo[a].modal === d.level));
+    for (const c of order) for (const r of m.por_modelo[c].execucoes) for (const e of r.evidence) {
+      if (e.estado === 'exata' && r.level === d.level && quotes.length < 3 && !seen.some(q => q.includes(key(e.quote).slice(0, 60)) || key(e.quote).includes(q.slice(0, 60)))) {
+        const s = srcById(e.source); seen.push(key(e.quote)); quotes.push(`“${e.quote}” (${e.source})`); srcs.add(`${e.source}: ${s.titulo || ''} ${s.url || ''}`.trim());
+      }
+    }
+    NEW.ev[k].evidence = quotes.join('\n');
+    NEW.ev[k].source = [...srcs].join('; ');
+    const others = Object.entries(m.por_modelo).filter(([, pm]) => pm.modal !== d.level).map(([c, pm]) => `${p.modelos[c].nome} ${pm.modal}${pm.niveis.length > 1 ? ` (${pm.n}/${pm.niveis.length})` : ''}`);
+    NEW.ev[k].alt = others.length ? `AI proposals different from the decision: ${others.join(', ')}` : '';
+    metrics[k] = { proposta: m.proposta, concordancia: m.concordancia, concordanciaText: (CONC_EN[m.concordancia] || [m.concordancia])[0], decision: d.level,
+      justification: d.level !== m.proposta ? d.justification.trim() : '', models: Object.fromEntries(Object.entries(m.por_modelo).map(([c, pm]) => [p.modelos[c].nome, pm.niveis])) };
+  }
+  NEW.ai = { metrics, provenance: {
+    module: 'cwsi_ia.py', prompt: p.prompt, promptHash: p.hash_prompt, sourcesHash: p.hash_fontes, caseId: p.caso.id, date: p.data,
+    models: Object.values(p.modelos).map(m => ({ id: m.id, name: m.nome, company: m.empresa, runs: m.execucoes, failed: m.falhas })),
+    sourcesSent: p.fontes.map(f => ({ id: f.id, title: f.titulo, url: f.url, published: f.data_publicacao })), sourcesExcluded: p.fontes_excluidas || [],
+    decisions: Object.fromEntries(Object.entries(metrics).map(([k, m]) => [k, { proposed: m.proposta, agreement: m.concordancia, decision: m.decision, reason: m.justification || undefined, models: m.models }])),
+    costUSD: p.custo_usd } };
+  newChanged(true); location.hash = '#new';
+});
+
+/* ======================================================================
+   6. Anchor indices
+   ====================================================================== */
+let IMPORT = null;
+function renderEditions() {
+  const eds = ANCH.editions();
+  let h = '<thead><tr><th>Anchor</th><th>Edition</th><th>Data year</th><th>Countries</th><th>Origin</th></tr></thead><tbody>';
+  for (const d of eds) h += `<tr><td>${d.anchor} <small class="note">${esc(ANCH.DEFS[d.anchor].name)}</small></td><td>${esc(d.edition)}</td><td>${d.dataYear ?? '?'}</td><td>${Object.keys(d.values).length}</td><td>${d.imported ? '<span class="pill warn">imported</span>' : '<span class="pill plain">Appendix D</span>'}</td></tr>`;
+  $('idx-editions').innerHTML = h + '</tbody>';
+  $('idx-setnote').textContent = `Anchor set in use: ${anchorSetLabel()}. Imported editions last for this session only; download the data to keep them.`;
+  const as = $('idx-anchor'), keep = as.value;
+  as.innerHTML = Object.keys(ANCH.DEFS).map(a => `<option value="${a}">${a}: ${esc(ANCH.DEFS[a].name)}</option>`).join('');
+  as.value = keep || 'SP1'; fillEditionSelect();
+}
+function fillEditionSelect() {
+  const es = $('idx-edition'), keep = es.value, eds = ANCH.editions($('idx-anchor').value);
+  es.innerHTML = eds.map(d => `<option value="${esc(d.edition)}">${esc(d.edition)} (data ${d.dataYear ?? '?'})</option>`).join('');
+  if (eds.some(d => d.edition === keep)) es.value = keep; else if (eds.length) es.value = eds[eds.length - 1].edition;
+  renderEditionTable();
+}
+function renderEditionTable() {
+  const a = $('idx-anchor').value, e = $('idx-edition').value, d = ANCH.data[`${a}|${e}`];
+  if (!d) { $('idx-table').innerHTML = ''; $('idx-cuts').textContent = ''; return; }
+  const { t, cuts, n } = ANCH.terciles(d.values);
+  const hl = new Set([NEW.obs.iso, NEW.ass.iso]);
+  $('idx-cuts').textContent = `${ANCH.DEFS[a].name} (${ANCH.DEFS[a].src}), edition ${e}: n = ${n}; T1 up to ${cuts[0]}, T2 up to ${cuts[1]}. Higher values mean more of the condition. Highlighted: the observed and assessed environments of the new assessment.`;
+  let h = '<thead><tr><th>Country</th><th>ISO</th><th>Value</th><th>Tercile</th></tr></thead><tbody>';
+  for (const iso of [...ANCH.REF].sort((x, y) => (ANCH.names[x] || x).localeCompare(ANCH.names[y] || y))) {
+    const v = d.values[iso], mark = hl.has(iso);
+    h += `<tr><td>${mark ? '<mark class="hl">' : ''}${esc(ANCH.names[iso] || iso)}${mark ? '</mark>' : ''}</td><td class="tier">${iso}</td><td class="tier">${v == null ? '<span class="note">not covered</span>' : v}</td><td class="tier">${v == null ? '' : 'T' + t[iso]}</td></tr>`;
+  }
+  $('idx-table').innerHTML = h + '</tbody>';
+}
+$('idx-anchor').addEventListener('change', fillEditionSelect);
+$('idx-edition').addEventListener('change', renderEditionTable);
+$('idx-export').addEventListener('click', () => download(`cwsi_anchor_data_${today()}.csv`, ANCH.toCSV(), 'text/csv'));
+$('idx-file').addEventListener('change', async ev => {
+  const file = ev.target.files[0]; if (!file) return;
+  $('idx-filename').textContent = file.name;
+  const prep = ANCH.prepare(ANCH.parseCSV(await file.text()));
+  IMPORT = prep; renderImportPreview(); ev.target.value = '';
+});
+function renderImportPreview() {
+  const box = $('idx-preview'), eds = Object.entries(IMPORT.editions);
+  if (!eds.length) { box.innerHTML = `<p class="err">No usable rows found.${IMPORT.errors.length ? ' ' + esc(IMPORT.errors.slice(0, 5).join('; ')) : ''} Check the column names (anchor, edition, iso, value).</p>`; return; }
+  let h = '<div class="tablewrap"><table><thead><tr><th>Anchor</th><th>Edition</th><th>Countries</th><th>Data year</th><th>Status</th></tr></thead><tbody>';
+  eds.forEach(([k, d], i) => {
+    const exists = !!ANCH.data[k], n = Object.keys(d.values).length, label = ANCH.inferDataYear(d.anchor, d.edition);
+    const twin = ANCH.editions(d.anchor).find(x => x.dataYear === d.dataYear && x.edition !== d.edition);
+    const flags = [exists ? '<span class="pill warn">replaces the loaded edition</span>' : '<span class="pill ok">new</span>'];
+    if (!Number.isFinite(d.dataYear)) flags.push('<span class="pill bad">no data year: the edition is never used</span>');
+    else if (label != null && d.dataYear !== label) flags.push(`<span class="pill warn">data year differs from the edition label (${label})</span>`);
+    if (twin) flags.push(`<span class="pill warn">same data year as ${esc(twin.edition)}: this edition is used instead</span>`);
+    if (n < 30) flags.push('<span class="pill warn">fewer than 30 countries: terciles not comparable with Appendix D</span>');
+    h += `<tr><td>${d.anchor}</td><td>${esc(d.edition)}</td><td>${Object.keys(d.values).length} of 36</td><td><input type="number" id="imp-year-${i}" value="${d.dataYear ?? ''}" style="width:6em" aria-label="Data year of ${esc(k)}"></td><td>${flags.join(' ')}</td></tr>`;
+  });
+  h += '</tbody></table></div>';
+  if (IMPORT.errors.length) h += `<p class="err">${IMPORT.errors.length} row(s) rejected: ${esc(IMPORT.errors.slice(0, 4).join('; '))}${IMPORT.errors.length > 4 ? '…' : ''}</p>`;
+  if (IMPORT.ignored.length) h += `<p class="note">Ignored (outside the reference set): ${esc(IMPORT.ignored.join(', '))}.</p>`;
+  h += '<p class="note">The data year is the year the values describe; it decides which environments the edition can describe. Check it before loading.</p><div class="row"><button type="button" class="btn primary" id="imp-load">Load these editions</button><button type="button" class="btn" id="imp-cancel">Cancel</button></div>';
+  box.innerHTML = h;
+  eds.forEach(([, d], i) => $(`imp-year-${i}`).addEventListener('change', e => { const y = parseInt(e.target.value, 10); d.dataYear = Number.isNaN(y) ? null : y; renderImportPreview(); $(`imp-year-${i}`).focus(); }));
+  $('imp-load').addEventListener('click', () => {
+    eds.forEach(([, d], i) => { const y = parseInt($(`imp-year-${i}`).value, 10); d.dataYear = Number.isNaN(y) ? null : y; });
+    ANCH.load(IMPORT, true); IMPORT = null; box.innerHTML = '<p class="note">Editions loaded. Assessments that derive the modifiers from anchors now use them where they are the most recent eligible edition.</p>';
+    renderEditions(); demoChanged(false); newChanged(false);
+  });
+  $('imp-cancel').addEventListener('click', () => { IMPORT = null; box.innerHTML = ''; $('idx-filename').textContent = ''; });
+}
+
+/* ======================================================================
+   7. Report
+   ====================================================================== */
+function reportHTML(st) {
+  const rec = record(st), { env, why } = envOf(st);
+  const gen = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  if (!complete(st)) return `<header><span class="label">CWSI 1.0 assessment report</span><h2>${esc(st.campaign || 'Untitled assessment')}</h2></header><div class="empty">The assessment is incomplete: set all six metrics on the ${st === NEW ? '<a href="#new">New assessment</a>' : 'Demonstration'} page first.</div>`;
+  const base = CWSI.assess(st.v, null), shown = env ? CWSI.assess(st.v, env) : base;
+  const meta = [['Campaign', st.campaign], ['Scoring epoch', st.epoch], ['Analyst', st.analyst], ['Date of scoring', st.scoredOn], ['Target audience and objective', st.audience], ['Report generated', gen + ' UTC']];
+  let h = `<header><span class="label">CWSI 1.0 assessment report</span><h2>${esc(st.campaign || 'Untitled assessment')}</h2>
+    <div class="rmeta">${meta.map(([a, b]) => `<div><span>${a}</span>${esc(b || '–')}</div>`).join('')}</div></header>`;
+  if (st.description || st.scope) h += `<section><h3>Campaign and scope</h3>${st.description ? `<p>${esc(st.description)}</p>` : ''}${st.scope ? `<p><b>Scope decisions.</b> ${esc(st.scope)}</p>` : ''}</section>`;
+  h += `<section><h3>Result</h3><div class="layers"><div class="score">${fmt1(shown.score)}</div><div><span class="chip band-${shown.band}">${shown.band}</span>
+    <div class="prov">${shown.provisional ? `Provisional: ${shown.undefinedMetrics.join(', ')} Not Defined; interval ${fmt1(shown.interval[0])} to ${fmt1(shown.interval[1])}` : (env ? 'Environmental score for the assessed environment' : 'Base score')}</div>
+    <div class="resp">${esc(RESPONSE[shown.band])}</div></div></div>
+    <table><tbody><tr><th>Execution Score (ES)</th><td class="k">${fmt2(shown.es)} of 3.89</td><th>Cognitive Impact Score (CIS${env ? ', environmental' : ''})</th><td class="k">${fmt2(shown.cis)} of 5.87${env ? ` (base ${fmt2(base.cis)})` : ''}</td></tr>
+    <tr><th>Base vector</th><td class="k" colspan="3">${esc(vectorString(st.v, null))} (score ${fmt1(base.score)}, ${base.band})</td></tr>
+    ${env ? `<tr><th>Environmental vector</th><td class="k" colspan="3">${esc(vectorString(st.v, env))} (score ${fmt1(shown.score)}, ${shown.band})</td></tr>` : ''}</tbody></table></section>`;
+  h += `<section><h3>Metrics</h3><div class="mlist">`;
+  for (const k of CWSI.ALL) {
+    const ai = st.ai && st.ai.metrics[k];
+    const part = (lab, txt) => txt ? `<p><span class="lab">${lab}</span>${esc(txt)}</p>` : '';
+    const body = part('Evidence retained', st.ev[k].evidence) + part('Source and locator', st.ev[k].source) + part('Annotated alternative', st.ev[k].alt);
+    h += `<div class="mrow"><div class="mname">${META[k].name}<div class="k">${esc(st.v[k])} <span class="small">${esc(WORD[st.v[k]])}</span></div>${ai ? `<div class="small">AI proposal ${esc(ai.proposta) || 'none'}, ${esc(ai.concordanciaText)}</div>` : ''}</div>
+      <div class="mbody">${body || '<p class="small">No evidence recorded.</p>'}</div></div>`;
+  }
+  h += '</div></section>';
+  if (st.attribution || st.breakouts) h += `<section><h3>Recorded, not scored</h3>${st.attribution ? `<p><b>Attribution.</b> ${esc(st.attribution)}</p>` : ''}${st.breakouts ? `<p><b>Isolated breakouts.</b> ${esc(st.breakouts)}</p>` : ''}</section>`;
+  if (env) {
+    h += `<section><h3>Environmental assessment</h3>`;
+    if (st.envMode === 'anchor') {
+      h += `<p class="small">Observed environment: ${esc(envLabel(st.obs))}. Assessed environment: ${esc(envLabel(st.ass))}. Anchor set: ${esc(anchorSetLabel())}.</p><table><thead><tr><th>Modifier</th><th>Anchor</th><th>Editions (observed; assessed)</th><th>Terciles</th><th>Level</th></tr></thead><tbody>`;
+      for (const mod of ['SP', 'ML', 'IR']) {
+        why[mod].detail.forEach((d, i) => { h += `<tr>${i === 0 ? `<td rowspan="${why[mod].detail.length}">${META[mod].name}: <b class="k">${env[mod]}</b><div class="small">${why[mod].reason}</div></td>` : ''}<td>${esc(ANCH.DEFS[d.anchor].name)}</td><td>${d.eo ? esc(d.eo.edition) : '–'}; ${d.ea ? esc(d.ea.edition) : '–'}</td><td>${d.level ? d.note : esc(d.note)}</td><td class="k">${d.level || '–'}</td></tr>`; });
+      }
+      h += '</tbody></table>';
+    } else h += `<p>Levels set directly by the analyst: SP ${env.SP}, ML ${env.ML}, IR ${env.IR}.</p>`;
+    h += `<p>Base score ${fmt1(base.score)} (${base.band}); environmental score ${fmt1(shown.score)} (${shown.band}).</p></section>`;
+  }
+  if (st.ai) {
+    const pv = st.ai.provenance;
+    h += `<section><h3>AI assistance</h3><p class="small">Proposals by ${pv.models.map(m => `${esc(m.name)} (${esc(m.company)}, ${esc(m.runs)} run${m.runs === 1 ? '' : 's'}${m.failed ? `, ${esc(m.failed)} failed` : ''})`).join('; ')}. Prompt ${esc(pv.prompt)} (${esc(pv.promptHash)}); sources ${esc(pv.sourcesHash)}; record ${esc(pv.caseId)}; cost ${(+pv.costUSD).toFixed(2)} USD. Every level below was confirmed or changed by the analyst.</p>
+      <table><thead><tr><th style="width:38%">Metric and model levels</th><th>Proposed</th><th>Agreement</th><th>Decision</th><th style="width:30%">Reason for a change</th></tr></thead><tbody>`;
+    for (const k of CWSI.ALL) {
+      const m = st.ai.metrics[k];
+      h += `<tr><td>${META[k].name}<div class="small k">${Object.entries(m.models).map(([n, l]) => `${esc(n)} ${esc(l.join(','))}`).join(' · ')}</div></td><td class="k">${esc(m.proposta) || '–'}</td><td>${esc(m.concordanciaText)}</td><td class="k">${esc(m.decision)}${st.v[k] !== m.decision ? ` then ${esc(st.v[k])}` : ''}</td><td>${esc([m.justification, st.v[k] !== m.decision ? 'Changed after the AI review: ' + ((m.editReason || '').trim() || 'no reason recorded') : ''].filter(Boolean).join('. ')) || '–'}</td></tr>`;
+    }
+    h += `</tbody></table><p class="small">Sources sent: ${pv.sourcesSent.map(s => `${esc(s.id)} ${esc(s.title || '')} (${esc(s.url || '')})`).join('; ')}.${pv.sourcesExcluded.length ? ` Excluded by the analyst: ${esc(pv.sourcesExcluded.join(', '))}.` : ''}</p></section>`;
+  }
+  h += `<p class="small">Levels are set by the analyst against the rubrics of Appendix C; the score follows Equations (4.1) to (4.8) with the parameters of Table F-1. The rating is never reported alone. Vector: ${esc(rec.vector)}.</p>`;
+  return h;
+}
+function reportState() { return $('rep-src').value === 'demo' ? DEMO : NEW; }
+function renderReport() { $('report').innerHTML = reportHTML(reportState()); }
+$('rep-src').addEventListener('change', renderReport);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#page-new a[href="#report"]')) $('rep-src').value = 'new'; });
+$('rep-pdf').addEventListener('click', () => { renderReport(); window.print(); });
+$('rep-json').addEventListener('click', () => { const st = reportState(); download(fileName(st, 'json'), JSON.stringify(record(st), null, 2), 'application/json'); });
+window.addEventListener('beforeprint', renderReport);
+
+/* ======================================================================
+   8. Pages
+   ====================================================================== */
+/* rubrics (Appendix C with the clarifications approved up to 12 November 2026) */
+const RUB = {"general":["<b>Unit and scope.</b> The unit of assessment is the campaign: activities that open-source reporting identifies as coordinated towards a common objective against a defined target audience. Activities by other actors or with other objectives are distinct campaigns, even where they share platforms or audiences. The scope decisions are recorded on the scoring sheet.","<b>Epoch.</b> Evidence is admissible if it was publicly available at the scoring epoch, whatever the date of the events it describes. Facts observable on a platform at the epoch (public counters, public posts) are admissible even if they were documented in reports published later; the report is cited and the observability recorded.","<b>Documented evidence.</b> A level is assigned only on documented evidence from an identified source: official findings, platform disclosures, investigative or academic reports, survey data or electoral records.","<b>Adjacent levels.</b> Where the evidence supports two adjacent levels, the less severe is assigned and the other is annotated.","<b>Association.</b> An impact is counted only where a source documents its association with the campaign; temporal coincidence is not enough.","<b>None and Not Defined.</b> An impact metric is set to None (N) only where no evidence supports a higher level, and where the sources that assessed the campaign's effects report no effect of that kind, or only negligible effects overall, or where the observable outcome of the targeted process shows no change of that kind, such as an electoral result above the final polls or a process completed on schedule. It is set to Not Defined (X) where no source assesses effects of that kind and no observable outcome shows whether they occurred. An Execution metric is set to Not Defined where the evidence available at the epoch supports no level. The provisional score uses the least severe level of each metric set to Not Defined, and the interval covers all its admissible levels.","<b>Attribution.</b> The confidence of attribution is recorded on the scoring sheet and does not enter the score."],"review":["Check each proposal against the criterion of the level, not against the agreement between models: agreement is not correctness.","Open the info button of each model: read the reason and the quotations. A quotation marked <i>not found</i>, <i>found in another source</i> or <i>joined passages</i> is not evidence for the level.","The models' prompt is frozen (version 4) and predates three rules on this page. Watch for these signs in the model's reason (info button):<ul><li><b>None justified by \"negligible effects overall\"</b>: check whether a quotation documents a fact of a higher level (general rule 6).</li><li><b>Perception Impact justified by polls, votes, views or trending content</b>: that evidence belongs to Behavioural Impact or Velocity (one piece of evidence, one metric).</li><li><b>Low Perception or Institutional Trust Impact justified by the campaign's own messages</b>: Low requires the narratives to be relayed by actors outside the campaign.</li></ul>","When the level you decide differs from the proposal, give the reason: the row of the rubric and the source."],"exec":["Assets are accounts, pages, channels, domains or paid creators; items are posts, videos, articles or documents. Counts are taken for the campaign as a whole within the epoch. Where sources count different parts of the campaign (different platforms, periods or types of asset), the largest count is used, since each is a lower bound for the campaign as a whole; counts are not added, so that no asset is counted twice. Where sources give conflicting counts of the same assets, rule 4 applies and the other count is annotated."],"impact":["Each impact metric is scored on documented consequences associated with the campaign, not on the potential of its content. Institutional responses that leave the targeted process intact, such as statements, investigations or regulatory proceedings, are not counted as impact and are recorded as evidence that the campaign was recognised. Where a response suspends or annuls the process itself, the disruption is counted, whichever institution decided it."],"impactRule":"<b>One piece of evidence, one metric.</b> The same evidence is not counted under two metrics. The spread of content is scored under Velocity, and votes or voting intention under Behavioural Impact. Perception Impact requires evidence that what the audience holds to be true has changed, such as a survey of beliefs. At Low, Perception and Institutional Trust Impact require that the campaign's narratives, or leaked material, were relayed in public debate by actors outside the campaign; the campaign's own content is scored under the Execution metrics.","em":["The Environmental Modifiers are not scored from case evidence but from published indices (Section 4.2.5 and Appendix D). Social Polarisation amplifies Behavioural Impact; Media Literacy attenuates Perception Impact; Institutional Resilience attenuates Institutional Trust Impact.","For each modifier, record the observed and the assessed environment, the anchor and edition used for each, the tercile of each environment on each anchor, the level that each anchor yields and the resulting level, or Not Defined with its reason (anchors disagree, or a single eligible anchor). When the assessed environment is the observed one, every modifier is Medium. In this console, <i>Derive from anchors</i> applies the procedure to the 36 countries of the reference set."],"metrics":{"Vo":{"intro":[],"rows":[["L","Fewer than 100 coordinated assets and fewer than 1,000 items","Small network named in a platform disclosure or report; isolated accounts","A cluster of a few dozen accounts posting several hundred items"],["M","100 to 1,000 assets, or 1,000 to 10,000 items","Network of hundreds of accounts, or thousands of items across sites","Secondary Infektion: at least 2,500 items across more than 300 platforms"],["H","More than 1,000 assets, or more than 10,000 items","Networks of thousands of accounts; tens of thousands of items; large document leaks","Romania 2024: about 25,000 TikTok accounts; Macron Leaks: 21,075 emails and almost half a million tweets in a day"],["X","The evidence available at the epoch supports no level","No count of assets or items published by the epoch","Romania 2024 at 22 November 2024: the number of accounts became public only on 4 December 2024"]],"notes":[]},"Ve":{"intro":["Velocity records how far content propagated beyond the points where the operation inserted it, within the epoch. Its levels are adapted from the first four categories of the Breakout Scale (Nimmo, 2020): Low corresponds to operations without breakout, whether on one platform or inserted on several platforms without spreading beyond the insertion points; Medium to breakout across communities or platforms without mainstream coverage; High to coverage by the mainstream media of the target country, or to views within the epoch that exceed the size of the target population. Inserting content on many platforms is recorded under Volume and Coordination, not under Velocity. Amplification by high-profile individuals, and a policy response or call for violence, are consequences, and are recorded under Cognitive Impact."],"rows":[["L","Content does not spread beyond the communities or the platform where it was inserted, apart from isolated items","Negligible engagement; no reposting by accounts outside the network; no coverage beyond the insertion points","Secondary Infektion: almost no measurable engagement in six years"],["M","Content spreads across several platforms or beyond the operation's own assets, without reaching mainstream media, apart from isolated items","Reposting by authentic users; trending within a community; migration of content to other platforms","Macron Leaks: spread across 4chan, Twitter and WikiLeaks, with most French mainstream media declining to report the content"],["H","Content beyond isolated items reaches the mainstream media of the target country, or views within the epoch exceed the size of the target population","Coverage by national broadcasters or newspapers; cumulative views larger than the population","Romania 2024: 783.7 million views of the main hashtag against a population of about 19 million"],["X","The evidence available at the epoch supports no level","No observation of spread published by the epoch",""]],"notes":["<b>Isolated items.</b> A breakout that concerns one item or a few items, while the bulk of the campaign's content did not spread, is isolated, however far it spread. It is recorded on the scoring sheet, and its consequences under Cognitive Impact, but it does not by itself raise the level of the campaign.","Views are not unique exposure, which is why the view criterion for High is deliberately demanding."]},"Co":{"intro":["Coordination records the degree of orchestration. Its indicators are those of coordinated inauthentic behaviour used in platform disclosures and the tactics catalogued in the DISARM framework.","Like Velocity, Coordination is assessed for the operation as a whole: an operation that runs over years and engages with successive events as they occur is not synchronised with a target event."],"rows":[["L","Activity consistent with organic diffusion; isolated inauthentic assets","No evidence of shared control; a few fake accounts acting independently","Spontaneous spread of a rumour by authentic users"],["M","Coordinated inauthentic behaviour, such as synchronised posting, shared assets, automated or paid amplification, within one channel or tactic, or across several without synchronisation of the operation as a whole with a target event","Synchronised posting; shared assets or templates; clusters of accounts created together; automated or paid amplification on one platform; instructions to supporters in a single coordination channel","Secondary Infektion: sustained use of single-use accounts and forged documents, without synchronisation of the operation as a whole with a target event"],["H","Orchestration across several channels or tactics (inauthentic networks, paid influencers, forged or leaked documents, proxy media), with the operation as a whole synchronised with a target event","Combination of inauthentic networks, paid influencers, forged or leaked documents, proxy media and coordination channels, timed to an election or other event","Romania 2024: network activated on a single date, paid influencers, posts categorised as entertainment, Telegram instructions, all aligned with the electoral calendar"],["X","The evidence available at the epoch supports no level","No description of how the activity was organised published by the epoch",""]],"notes":[]},"PI":{"intro":[],"rows":[["N","No change found by the sources that assessed the campaign's effects","No trace of the campaign's narratives in public debate",""],["L","Campaign narratives or leaked material present in public debate but confined to segments of the audience","Narratives or leaked material relayed by fringe outlets or by figures of one political segment","Macron Leaks: leak relayed by a senior far-right politician, without documented adoption beyond that segment"],["M","Documented adoption of campaign narratives by a substantial segment, or a measured shift in the perception of a target","Survey showing a measured shift in beliefs about a target; narratives taken up by mainstream actors",""],["H","Documented population-wide shift in perception, or campaign narratives dominating the national agenda","Representative surveys showing a broad shift; narratives leading the national news agenda",""],["X","No source assesses effects of this kind and no observable outcome shows whether they occurred","Sources describe exposure or electoral consequences, but none examines what the audience holds to be true","Romania 2024: no source measures a change in what voters held to be true"]],"notes":[]},"BI":{"intro":[],"rows":[["N","No change found by the sources that assessed the campaign's effects","No offline action associated with the campaign","Macron Leaks: result above the final polls; the operation did not change the result"],["L","Isolated offline actions","Small protests; petitions; isolated acts of harassment",""],["M","Documented behaviour at scale without determining a national outcome","Mass protests; a measured change in voting intention or turnout","Romania 2024: a candidate polling at about 5 per cent won the first round with 22.94 per cent (High annotated)"],["H","Behaviour that decisively altered a national outcome, in documented association with the campaign","Election result or mass mobilisation attributed by an authoritative source to the campaign",""],["X","No source assesses effects of this kind and no observable outcome shows whether they occurred","No outcome of the targeted process observable by the epoch","Romania 2024 at 22 November 2024: the vote had not yet taken place"]],"notes":[]},"ITI":{"intro":[],"rows":[["N","No change found by the sources that assessed the campaign's effects","Process completed on schedule; responses that leave the process intact","Macron Leaks: result proclaimed on schedule; investigation opened by the prosecutor"],["L","Narratives questioning an institution, relayed in public debate by actors outside the campaign, without measured decline in trust or disruption","Public claims of fraud or bias without measured effect",""],["M","Measured decline in trust in an institution, or disruption of an institutional process short of suspension","Trust surveys showing a decline; delays, recounts or partial disruption",""],["H","Suspension, annulment or breakdown of an institutional process, or documented collapse of trust in a core institution","Annulment of an election; suspension of a parliament or court","Romania 2024: annulment of the entire presidential election by the Constitutional Court"],["X","No source assesses effects of this kind and no observable outcome shows whether they occurred","No outcome of the targeted process observable by the epoch","Romania 2024 at 22 November 2024: the annulment was decided on 6 December 2024"]],"notes":[]}}};
+function rubTable(k) {
+  const rows = RUB.metrics[k].rows.map(([l, c, i, e]) => `<tr class="${l === 'X' ? 'xrow' : ''}"><td><span class="lvtag">${l}</span> ${WORD[l]}</td><td>${c}</td><td>${i}</td><td>${e}</td></tr>`).join('');
+  return `<div class="tablewrap"><table class="rub"><thead><tr><th>Level</th><th>Criterion</th><th>Indicators</th><th>Example</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function rubBlock(k, withContext) {
+  const m = RUB.metrics[k], para = a => a.map(t => `<p>${t}</p>`).join('');
+  let h = '';
+  if (withContext && k === 'Vo') h += `<div class="rubtext">${para(RUB.exec)}</div>`;
+  if (m.intro.length) h += `<div class="rubtext">${para(m.intro)}</div>`;
+  h += rubTable(k);
+  if (m.notes.length) h += `<div class="rubtext">${para(m.notes)}</div>`;
+  if (withContext && CWSI.IMP.includes(k)) h += `<div class="rubtext">${para(RUB.impact)}<div class="callout">${RUB.impactRule}</div><p>${RUB.general[5]}</p><p>${RUB.general[4]}</p></div>`;
+  return h;
+}
+function renderRubrics() {
+  $('rub-review').innerHTML = `<ul>${RUB.review.map(t => `<li>${t}</li>`).join('')}</ul>`;
+  $('rub-general').innerHTML = `<ol>${RUB.general.map(t => `<li>${t}</li>`).join('')}</ol>`;
+  $('rub-exec').innerHTML = RUB.exec.map(t => `<p>${t}</p>`).join('');
+  $('rub-impact').innerHTML = RUB.impact.map(t => `<p>${t}</p>`).join('') + `<div class="callout">${RUB.impactRule}</div><p class="note">None and Not Defined: general rule 6.</p>`;
+  $('rub-em').innerHTML = RUB.em.map(t => `<p>${t}</p>`).join('');
+  const block = k => `<div class="rubk" id="rub-${k}"><h4>${META[k].name} (${k}) <small>${META[k].hint}</small></h4>${rubBlock(k, false)}</div>`;
+  $('rub-exec-k').innerHTML = CWSI.EXEC.map(block).join('');
+  $('rub-impact-k').innerHTML = CWSI.IMP.map(block).join('');
+  $('rub-jump').innerHTML = CWSI.ALL.map(k => `<button type="button" class="btn" data-jump="${k}">${META[k].name}</button>`).join('');
+  $('rub-jump').querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => $('rub-' + b.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' })));
+}
+function openRubric(k) {
+  $('rub-title').textContent = `Rubric: ${META[k].name} (${k})`;
+  $('rub-body').innerHTML = rubBlock(k, true) + `<p class="note">All rules are on the <a href="#rubrics" id="rub-all">Rubrics</a> page.</p>`;
+  $('rub-all').addEventListener('click', () => $('rub-dlg').close());
+  $('rub-dlg').showModal();
+}
+function rubButton(k) { return `<button type="button" class="infobtn" data-rub="${k}" aria-label="Rubric for ${META[k].name}">rubric</button>`; }
+function wireRubButtons(root) { root.querySelectorAll('[data-rub]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openRubric(b.dataset.rub); })); }
+$('rub-close').addEventListener('click', () => $('rub-dlg').close());
+$('rub-dlg').addEventListener('click', e => { if (e.target === $('rub-dlg')) $('rub-dlg').close(); });
+$('rub-print').addEventListener('click', () => window.print());
+renderRubrics();
+
+const PAGES = ['demo', 'new', 'ai', 'rubrics', 'indices', 'report'];
+function showPage() {
+  const id = (location.hash || '#demo').slice(1);
+  const page = PAGES.includes(id) ? id : 'demo';
+  for (const p of PAGES) $(`page-${p}`).hidden = p !== page;
+  document.body.dataset.page = page;
+  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.page === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (page === 'report') { if (!complete(NEW) && complete(DEMO) && $('rep-src').value === 'new' && !NEW.campaign) $('rep-src').value = 'demo'; renderReport(); }
+  if (page === 'indices') renderEditionTable();
+}
+window.addEventListener('hashchange', showPage);
+window.addEventListener('focus', () => { if (!AI.connected) checkModule(); });
+applyPreset('rou');
+newChanged(true);
+renderEditions();
+checkModule();
+showPage();
+</script>
+</body>
+</html>

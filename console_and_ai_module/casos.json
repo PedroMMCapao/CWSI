@@ -1,0 +1,50 @@
+{
+  "SI": {
+    "nome": "Secondary Infektion",
+    "descricao": "Russian-linked influence operation that, according to its investigators, ran from January 2014 to early 2020, publishing forged documents and false stories on many platforms and in several languages. Scored as a whole, as its investigators defined it.",
+    "audiencia": "Audiences in Europe and North America (several target countries)",
+    "epoca": "2026-10-01",
+    "pesquisas": [
+      "Secondary Infektion Graphika report Russian influence operation",
+      "Secondary Infektion forged documents platforms languages engagement",
+      "Secondary Infektion leaked UK US trade documents 2019 election"
+    ],
+    "referencia": {"Vo": "M", "Ve": "L", "Co": "M", "PI": "L", "BI": "N", "ITI": "N"}
+  },
+  "MAC": {
+    "nome": "Macron Leaks 2017",
+    "descricao": "Hack-and-leak operation against the campaign of Emmanuel Macron, with the release of stolen emails mixed with forgeries shortly before the second round of the French presidential election of 7 May 2017, amplified on social media.",
+    "audiencia": "French voters, presidential election of 2017",
+    "epoca": "2026-10-01",
+    "pesquisas": [
+      "Macron Leaks 2017 operation post-mortem emails forgeries",
+      "MacronLeaks hashtag tweets bots spread 4chan WikiLeaks",
+      "Macron Leaks impact election result French media blackout"
+    ],
+    "referencia": {"Vo": "H", "Ve": "M", "Co": "H", "PI": "L", "BI": "N", "ITI": "N"}
+  },
+  "ROU": {
+    "nome": "Romania 2024",
+    "descricao": "Promotion of the candidate Calin Georgescu on TikTok and Telegram before the first round of the Romanian presidential election of 24 November 2024, including the influencer campaign under the hashtag #EchilibrusiVerticalitate.",
+    "audiencia": "Romanian voters, presidential election of 2024",
+    "epoca": "2026-10-01",
+    "pesquisas": [
+      "Romania 2024 presidential election Georgescu TikTok accounts network declassified",
+      "Georgescu TikTok hashtag views influencers paid campaign DFRLab",
+      "Romania Constitutional Court annulled presidential election December 2024 manipulation"
+    ],
+    "referencia": {"Vo": "H", "Ve": "H", "Co": "H", "PI": "X", "BI": "M", "ITI": "H"}
+  },
+  "ROU_E": {
+    "nome": "Romania 2024 (early epoch)",
+    "descricao": "Promotion of the candidate Calin Georgescu on TikTok and Telegram before the first round of the Romanian presidential election of 24 November 2024, scored two days before the vote.",
+    "audiencia": "Romanian voters, presidential election of 2024",
+    "epoca": "2024-11-22",
+    "pesquisas": [
+      "Calin Georgescu TikTok surge November 2024",
+      "Georgescu TikTok followers views growth campaign Telegram",
+      "Romania presidential election 2024 TikTok candidate polls"
+    ],
+    "referencia": {"Vo": "X", "Ve": "H", "Co": "M", "PI": "X", "BI": "X", "ITI": "X"}
+  }
+}

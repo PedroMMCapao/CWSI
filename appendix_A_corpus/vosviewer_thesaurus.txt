@@ -1,0 +1,234 @@
+label	replace by
+actors	actor
+agenda setting	agenda-setting
+agent based modelling	agent-based modeling
+ai	artificial intelligence
+artificial intelligence (ai)	artificial intelligence
+attack	attacks
+attitude	attitudes
+behaviour change	behavior change
+bot	bots
+bot-detection	bot detection
+botnets	botnet
+capability	capabilities
+civil wars	civil war
+clickbaits	clickbait
+command and control (c<sup>2</sup>)	command and control
+communications	communication
+complex networks	complex network
+computational propaganda (cp)	computational propaganda
+computer games	computer game
+computer network	computer networks
+confrontations	confrontation
+conspiracy theory	conspiracy theories
+content monitoring system	content-monitoring system
+convolutional neural network	convolutional neural networks
+convolutional neural networks (cnn)	convolutional neural networks
+coordinated behaviour	coordinated behavior
+coordinated inauthentic behaviour	coordinated inauthentic behavior
+coordinated inauthentic behaviour (cib)	coordinated inauthentic behavior
+coronavirus	covid-19
+counter-narrative	counter-narratives
+countermeasure	countermeasures
+covid	covid-19
+covid-19 pandemic	covid-19
+cyber attacks	cyber attack
+cyber conflicts	cyber conflict
+cyber defence	cyber defense
+cyber operation	cyber operations
+cyber operations (co)	cyber operations
+cyber security	cybersecurity
+cyber strategies	cyber strategy
+cyber threat	cyber threats
+cyber war	cyber warfare
+cyber-attack	cyber attack
+cyber-attacks	cyber attack
+cyber-operations	cyber operations
+cyber-security	cybersecurity
+cyber-strategy	cyber strategy
+cyber-terrorism	cyber terrorism
+cyber-war	cyber warfare
+cyberattack	cyberattacks
+cyberwar	cyber warfare
+cyberwarfare	cyber warfare
+data-mining	data mining
+databases	database
+decision support system (dss)	decision support system
+decision support systems	decision support system
+decision-making	decision making
+deep fake	deepfakes
+deep fakes	deepfakes
+deepfake	deepfakes
+defence	defense
+denial-of-service	denial of service
+digital literacies	digital literacy
+disinformation campaign	disinformation campaigns
+disinformation narrative	disinformation narratives
+dual-use	dual use
+dynamic capability	dynamic capabilities
+echo chambers	echo chamber
+election	elections
+election campaigns	election campaign
+electronic warfare (ew)	electronic warfare
+emotions	emotion
+environments	environment
+erp	erps
+eu	european union
+european union (eu)	european union
+event related potentials	event-related potentials
+eye-tracking	eye tracking
+fact checking	fact-checking
+fake-news	fake news
+far right	far-right
+filter bubbles	filter bubble
+fimi	foreign information manipulation and interference
+fimi (foreign information manipulation and interference)	foreign information manipulation and interference
+foreign information manipulation and interference (fimi)	foreign information manipulation and interference
+genai	generative artificial intelligence
+generative adversarial network	generative adversarial networks
+generative adversarial networks (gan)	generative adversarial networks
+generative ai	generative artificial intelligence
+genetic algorithm (ga)	genetic algorithm
+genetic algorithms	genetic algorithm
+great-power competition	great power competition
+grey-zone conflict	grey zone conflict
+health communications	health communication
+heterogeneous combat networks (hcns)	heterogeneous combat network
+human behavior modelling	human behavior modeling
+human behaviour modelling	human behavior modeling
+human computer interaction	human-computer interaction
+hybrid threat	hybrid threats
+hybrid war	hybrid warfare
+hybrid wars	hybrid warfare
+images	image
+indicators	indicator
+influence campaign	influence campaigns
+influence operation	influence operations
+influencer	influencers
+information attacks	information attack
+information campaign	information campaigns
+information disorders	information disorder
+information ecosystem	information ecosystems
+information environments	information environment
+information operation	information operations
+information operations (io)	information operations
+information structure	information structures
+information systems	information system
+information technologies	information technology
+information technology (it)	information technology
+information war	information warfare
+information war (iw)	information warfare
+information warfare (iw)	information warfare
+information wars	information warfare
+information weapon	information weapons
+information-related capabilities	information related capabilities
+informations	information
+institution	institutions
+internet of things (iot)	internet of things
+internet-of-things	internet of things
+internet-of-things (iot)	internet of things
+israeli–palestinian conflict	israeli-palestinian conflict
+knowledge graphs	knowledge graph
+language model (llm)	large language models
+language models	large language models
+large language model	large language models
+large language models (llms)	large language models
+law of armed conflict (loac)	law of armed conflict
+llm	large language models
+llms	large language models
+machine learning (ml)	machine learning
+malicious transactions	malicious transaction
+manipulations	manipulation
+mass communications	mass communication
+mathematical modelling	mathematical modeling
+meme	memes
+method	methods
+military application	military applications
+military information support operations (miso)	military information support operations
+military operations	military operation
+ml	machine learning
+modeling	modelling
+models	model
+motivation	motivations
+multi-agent systems (mas)	multi-agent systems
+narratives	narrative
+natural language processing (nlp)	natural language processing
+natural-language-processing	natural language processing
+network	networks
+network-centric warfare	network centric warfare
+neural network	neural networks
+neurosciences	neuroscience
+neurotechnologies	neurotechnology
+ngos	ngo
+ngos (non-governmental organizations)	ngo
+nlp	natural language processing
+offensive cyber operations (oco)	offensive cyber operations
+online social network	online social networks
+ontologies	ontology
+open-source intelligence	open source intelligence
+open-source intelligence (osint)	open source intelligence
+operation	operations
+polarisation	polarization
+political polarisation	political polarization
+psychological operation	psychological operations
+psyop	psychological operations
+psyops	psychological operations
+public relations (pr)	public relations
+radicalisation	radicalization
+risks	risk
+rt (russia today)	rt
+rumors	rumor
+rumour	rumor
+rumours	rumor
+russia (ex-soviet union)	russia
+russia-ukraine conflict	russia-ukraine war
+russian federation	russia
+russian orthodox church (roc)	russian orthodox church
+russian ukrainian conflict	russia-ukraine war
+russian-ukrainian war	russia-ukraine war
+russian–ukrainian conflict	russia-ukraine war
+russian–ukrainian war	russia-ukraine war
+russia– ukraine war	russia-ukraine war
+russia–ukraine conflict	russia-ukraine war
+russia–ukraine war	russia-ukraine war
+russo-ukrainian war	russia-ukraine war
+russo–ukrainian war	russia-ukraine war
+scale free networks	scale-free networks
+securitisation	securitization
+social bot	social bots
+social media platform	social media platforms
+social movement	social movements
+social network	social networks
+social networking (online)	social networking
+social networking services	social networking service
+social science	social sciences
+strategic communications	strategic communication
+strategic narrative	strategic narratives
+strategies	strategy
+surveys	survey
+system of systems	system of systems (sos)
+systems	system
+tactical data link (tdl)	tactical data link
+technologies	technology
+terrorists	terrorist
+threat modelling	threat modeling
+topic modeling	topic modelling
+transformer	transformers
+troll	trolls
+troll farm	troll farms
+twitter/x	twitter
+u.s.	united states
+uavs	uav
+ukraine war	russia-ukraine war
+united states of america	united states
+unmanned aerial vehicle	unmanned aerial vehicle (uav)
+unmanned aerial vehicles	unmanned aerial vehicle (uav)
+unmanned systems	unmanned system
+unmanned systems (uxs)	unmanned system
+us	united states
+usa	united states
+vaccine	vaccines
+virtual communities	virtual community
+vulnerability	vulnerabilities
+war in ukraine	russia-ukraine war
+world war ii (1939-1945)	world war ii

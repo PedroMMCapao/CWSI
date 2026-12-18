@@ -1,0 +1,53 @@
+Domain lexicon (a record retrieved only by ambiguous expressions stays in the corpus if its title, abstract or keywords contain at least one of these terms; * = any ending)
+military
+militar*
+war
+wars
+warfare
+wartime
+defence
+defense
+armed forces
+army
+navy
+soldier(s)
+troops
+combat
+battlefield*
+propaganda*
+disinformation
+misinformation
+manipulat*
+deception
+psyop(s)
+adversar*
+enemy
+enemies
+hostile
+insurgen*
+counterinsurgen*
+terroris*
+extremis*
+jihad*
+state-sponsored
+state-backed
+state-linked
+inauthentic
+troll(s)
+bots
+covert
+election(s)
+geopolit*
+nato
+cold war
+intelligence agenc*
+national security
+cognitive warfare
+information warfare
+psychological warfare
+hybrid war*
+hybrid threat(s)
+public diplomacy
+strategic communication*
+perception management
+narrative(s)
